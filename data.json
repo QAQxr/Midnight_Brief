@@ -1,0 +1,202 @@
+{
+  "date": "2026-11-28",
+  "refreshMinutes": 30,
+  "nodes": [
+    {
+      "id": "unterm-v073",
+      "category": "ai",
+      "date": "2026-11-27",
+      "nx": 0.28,
+      "ny": 0.32,
+      "links": [
+        "tierview",
+        "kaju-collab"
+      ],
+      "zh": {
+        "short": "Unterm v0.73",
+        "title": "Unterm v0.73 发布：专为 Claude Code / Codex 打造的纯 Rust GPU 终端",
+        "what": "11 月 27 日开源亮相的 Unterm v0.73 抛弃了 Electron，基于纯 Rust + wgpu 打造，专门解决多 AI 编程代理（Claude Code、Codex CLI、Antigravity）并发运行的 8 大痛点：低于 2ms 输入延迟、原生 Git Worktree 并行竞技场（一键拉起 2–3 个 Agent 在独立 worktree 比拼并合并胜出代码）、实时 Agent 驾驶舱与手机扫码 [Y/N] 审批。",
+        "why": "传统终端（iTerm2、Windows Terminal 等）是为单条命令设计的，同时跑多个 AI 编程 Agent 时容易出现文件互踩、切标签找确认提示、上下文爆仓等问题；Unterm 直接把多 Agent 协作做成终端原生能力。",
+        "idea": "用它的 Worktree 多 Agent 竞技场思路，给自己的小项目同时派两个不同模型分别写一套 UI 动画方案，对比实时 diff 后一键挑出最酷炫的版本。"
+      },
+      "en": {
+        "short": "Unterm v0.73",
+        "title": "Unterm v0.73 Ships: Pure-Rust GPU Terminal Built for Claude Code & Codex",
+        "what": "Debuting on Nov 27, 2026, Unterm v0.73 ditches Electron for pure Rust + wgpu and tackles 8 real pain points of running AI coding CLIs (Claude Code, Codex, Antigravity) all day: sub-2ms input latency, a native Git Worktree Fleet Arena to race 2–3 agents side-by-side without clobbering files, and cross-pane/mobile QR [Y/N] approvals.",
+        "why": "Legacy terminals were built for one command at a time. When you run multiple coding agents simultaneously, tab-hunting for approval prompts and broken TUI redraws kill momentum—Unterm makes multi-agent orchestration native to the terminal.",
+        "idea": "Use the isolated worktree arena pattern on your next side project: pit two coding agents against each other to build competing UI animations, diff the results live, and squash-merge the winner."
+      },
+      "sources": [
+        {
+          "label": "Unterm Official",
+          "url": "https://unterm.app/"
+        },
+        {
+          "label": "Emergent News",
+          "url": "https://emergent.sh/news/unterm-v0-73-pure-rust-gpu-terminal-claude"
+        }
+      ]
+    },
+    {
+      "id": "tierview",
+      "category": "ai",
+      "date": "2026-11-27",
+      "nx": 0.49,
+      "ny": 0.26,
+      "links": [
+        "unterm-v073",
+        "kaju-collab",
+        "cyberstrikeai"
+      ],
+      "zh": {
+        "short": "Tierview 路由审查",
+        "title": "Tierview 开源：按代码变更块粒度路由 AI 审查，成本直降 60%–80%",
+        "what": "11 月 27 日正式开源的 Tierview 不再把整份 Pull Request 全部丢给昂贵的旗舰模型，而是按 Git 单个 diff hunk（代码变更块）评估复杂度：格式、注释、变量重命名走便宜轻量模型，架构与安全敏感逻辑才路由给 Claude 等旗舰模型。",
+        "why": "在不牺牲核心审查质量的前提下，能把 AI 代码审查成本降低 60%–80%，支持按路径把鉴权与核心安全目录强制锁定走旗舰模型，并无缝接入 CLI、GitHub Actions 和 GitLab CI。",
+        "idea": "借用“按复杂度分级路由”的思路做一个本地编程搭子或桌面宠物：平时闲聊和格式提醒走超便宜的小模型，一旦检测到你打开鉴权、SQL 或加密文件，宠物自动切换旗舰模型进入“安全审计模式”。"
+      },
+      "en": {
+        "short": "Tierview Router",
+        "title": "Tierview Goes Open Source: Hunk-Level AI Code Review Cuts Costs 60–80%",
+        "what": "Officially released on Nov 27, 2026, Tierview evaluates every Git diff hunk independently—sending routine formatting tweaks and variable renames to cheap models while reserving frontier models like Claude for intricate logic and security-sensitive code.",
+        "why": "It trims AI code-review costs by 60% to 80% without watering down quality where it matters, lets you pin security-critical directories to top-tier models, and plugs straight into GitHub Actions, GitLab CI, and local CLIs.",
+        "idea": "Borrow this complexity-routing pattern for a local coding companion or desktop pet: use a cheap local model for banter, then snap into a frontier-backed 'Security Audit Mode' whenever you touch auth, SQL, or crypto code."
+      },
+      "sources": [
+        {
+          "label": "Emergent News",
+          "url": "https://emergent.sh/news/tierview-routes-claude-code-review-cheaper-ai"
+        }
+      ]
+    },
+    {
+      "id": "kaju-collab",
+      "category": "ai",
+      "date": "2026-11-27",
+      "nx": 0.25,
+      "ny": 0.62,
+      "links": [
+        "unterm-v073",
+        "tierview",
+        "drupal-cve"
+      ],
+      "zh": {
+        "short": "Kaju 协作批注",
+        "title": "Kaju 开源发布：把 Claude Code 会话变成可批注、可协作的“代码剧场”",
+        "what": "11 月 26–27 日发布的开源工具 Kaju，专门用于对 Claude Code 的开发会话进行行内批注、评论与团队协作，让原本只留在个人终端里的 AI 编程对话变成可复盘、可共享的工程记录。",
+        "why": "当越来越多代码由 AI 代理多轮迭代生成，只看最终 Git Diff 往往看不出“为什么当初这么设计”；把 Agent 会话本身变成可评论的文档，正在成为 AI 时代代码评审的新习惯。",
+        "idea": "结合你的学习记录需求，把每次用 AI 调试 Web 安全靶场或写创意小项目的完整会话自动导出并高亮关键踩坑点，沉淀成带批注的交互式学习卡片。"
+      },
+      "en": {
+        "short": "Kaju Collab",
+        "title": "Kaju Launches Open-Source Annotation & Collaboration for Claude Code Sessions",
+        "what": "Released Nov 26–27, 2026, Kaju is an open-source tool that lets teams annotate, comment on, and collaborate directly inside Claude Code sessions—turning ephemeral terminal transcripts into reviewable engineering artifacts.",
+        "why": "When AI agents iterate through dozens of steps to produce code, a raw Git diff hides the reasoning behind key decisions. Annotating the agent session itself is quickly becoming the new code-review layer.",
+        "idea": "Turn your own AI coding or web-security lab sessions into annotated, shareable study cards that highlight every dead end, breakthrough, and final fix."
+      },
+      "sources": [
+        {
+          "label": "Emergent News",
+          "url": "https://emergent.sh/news/kaju-launches-annotation-tool-claude-code"
+        }
+      ]
+    },
+    {
+      "id": "drupal-cve",
+      "category": "security",
+      "date": "2026-11-26",
+      "nx": 0.56,
+      "ny": 0.66,
+      "links": [
+        "cyberstrikeai",
+        "kaju-collab"
+      ],
+      "zh": {
+        "short": "Drupal 接管漏洞",
+        "title": "Drupal 警告高危站点接管漏洞 CVE-2026-136716 正遭在野活跃利用",
+        "what": "11 月 26 日，Drupal 官方发布紧急安全警报：核心组件出现新的“极高危（highly critical）”站点接管漏洞 CVE-2026-136716，并已确认在野活跃利用。成因是安装程序对异常/不完整安装状态检查不当，甚至绕过了此前 Fail2Install（CVE-2026-132165）的修复补丁。",
+        "why": "这是 Web 安全学习里教科书级的“状态机边界与补丁绕过”案例——即便修复了常规安装路径，只要生产环境存在异常或半途中断的安装状态，攻击者仍可能直接接管整个站点。",
+        "idea": "在你的 Web 安全学习笔记里专门开一个“状态机与异常分支漏洞”主题，对照 Fail2Install 与 CVE-2026-136716，练习审计 Web 应用在初始化、重试与异常回滚时的状态校验。"
+      },
+      "en": {
+        "short": "Drupal Takeover",
+        "title": "Drupal Warns of Actively Exploited Site Takeover Flaw (CVE-2026-136716)",
+        "what": "On Nov 26, 2026, Drupal warned of a new 'highly critical' core vulnerability (CVE-2026-136716) under active exploitation in the wild. Caused by improper checking of unusual or incomplete install states, it allows full site takeover even after the earlier Fail2Install (CVE-2026-132165) patch.",
+        "why": "It's a textbook web-security lesson in state-machine edge cases and patch bypasses: even after locking down the happy path, leftover or interrupted installation states on production sites can hand attackers the keys.",
+        "idea": "Add a 'State-Machine & Edge-Case Flaws' section to your web-security study notes and practice auditing installer, onboarding, and error-recovery routes in open-source web apps."
+      },
+      "sources": [
+        {
+          "label": "The Hacker News",
+          "url": "https://thehackernews.com/2026/11/drupal-warns-of-new-highly-critical.html"
+        }
+      ]
+    },
+    {
+      "id": "cyberstrikeai",
+      "category": "security",
+      "date": "2026-11-26",
+      "nx": 0.69,
+      "ny": 0.34,
+      "links": [
+        "tierview",
+        "drupal-cve",
+        "world-ukraine-perm"
+      ],
+      "zh": {
+        "short": "CyberStrikeAI 下架",
+        "title": "7,000+ 星开源 AI 渗透框架 CyberStrikeAI 因遭恶意滥用被紧急关停",
+        "what": "安全公司 ThreatBook 于 11 月 26 日宣布立即关停拥有 7,000+ GitHub Stars 的开源 AI 自动化渗透测试框架 CyberStrikeAI（AOF），原因是该框架被多次滥用于真实恶意网络攻击；闭源企业版仅保留给通过核验的客户。",
+        "why": "AI Agent 驱动的自动化攻击框架已从概念演示走向实战滥用，开源双用途安全工具的合规边界正在迅速收紧。学习 Web 安全时，理解自动化 Agent 如何串联“侦察 → 发现 → 验证”并建立检测规则越来越重要。",
+        "idea": "在本地合法靶场（如 OWASP Juice Shop）里从蓝队防御视角抓包，写一套轻量日志规则专门识别 AI Agent 式的连续试探与多步探测流量。"
+      },
+      "en": {
+        "short": "CyberStrikeAI Pulled",
+        "title": "Open-Source AI Pentest Framework CyberStrikeAI (7k+ Stars) Taken Offline",
+        "what": "On Nov 26, 2026, ThreatBook abruptly discontinued the open-source edition of CyberStrikeAI—an AI-driven offensive framework with over 7,000 GitHub stars—after repeated abuse in malicious campaigns, keeping only a vetted closed-source enterprise edition.",
+        "why": "Agentic offensive frameworks have crossed from demo to live abuse. For web-security learners, understanding how automated agents chain recon, discovery, and validation—and how defenders spot that traffic—is becoming a core skill.",
+        "idea": "Spin up a local legal target like OWASP Juice Shop and write a lightweight log detector that flags automated, agent-style multi-step probing patterns."
+      },
+      "sources": [
+        {
+          "label": "Infosecurity Magazine",
+          "url": "https://www.infosecurity-magazine.com/news/cyberstrikeai-shut-down-threatbook/"
+        }
+      ]
+    },
+    {
+      "id": "world-ukraine-perm",
+      "category": "world",
+      "date": "2026-11-27",
+      "nx": 0.75,
+      "ny": 0.62,
+      "links": [
+        "cyberstrikeai"
+      ],
+      "zh": {
+        "short": "俄乌外交与核潜艇",
+        "title": "美俄乌停火喊话与俄海军“亚森-M”级新核潜艇“彼尔姆”号入列",
+        "what": "11 月 27 日，据 ABC GMA First Look 报道，美国总统特朗普表示已要求俄罗斯总统普京停止对欧洲领土的军事行动，希望促成俄乌停战协议；同日克里姆林宫宣布，普京在北德文斯克出席了“亚森-M”级多用途核潜艇“彼尔姆”号（Perm）的入列升旗仪式并召开核潜艇编队发展会议。",
+        "why": "外交停火施压与战略军备入列在同一天交汇，反映欧洲安全局势仍处于谈判博弈与军事威慑并行的敏感节点。",
+        "idea": "后续可以给这类持续发酵的全球要闻加上“时间线轴突”，把多天的相关节点连成一条可追踪的演变脉络。"
+      },
+      "en": {
+        "short": "Ukraine & Sub Perm",
+        "title": "Ukraine Ceasefire Push Alongside Commissioning of Russian Nuclear Sub Perm",
+        "what": "On Nov 27, 2026, ABC's GMA First Look reported President Donald Trump said he urged Russian President Vladimir Putin to pull back on military aggression against European territories toward a Ukraine settlement. The same day, the Kremlin announced Putin commissioned the Yasen-M class nuclear submarine Perm in Severodvinsk.",
+        "why": "Diplomatic ceasefire pressure unfolding alongside fresh strategic naval deployments underscores how tense and fluid European security remains.",
+        "idea": "Extend this neural graph with chronological 'story threads' so multi-week geopolitical shifts link into a living timeline."
+      },
+      "sources": [
+        {
+          "label": "ABC GMA First Look",
+          "url": "https://www.youtube.com/watch?v=nGOXZu3uwQk"
+        },
+        {
+          "label": "Kremlin Official",
+          "url": "http://en.kremlin.ru/events/president/news/81371"
+        }
+      ]
+    }
+  ]
+}

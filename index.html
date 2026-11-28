@@ -1,0 +1,1454 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Midnight Brief — 午夜科技与安全晚报</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #040712;
+      color: #e2e8f0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      user-select: none;
+    }
+    #neural-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+    }
+    .glass {
+      background: rgba(9, 14, 30, 0.72);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+    }
+    .glass-strong {
+      background: rgba(8, 13, 28, 0.88);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+    .drawer-enter {
+      transform: translateX(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .drawer-leave {
+      transform: translateX(108%);
+      opacity: 0;
+      pointer-events: none;
+    }
+    @media (max-width: 768px) {
+      .drawer-leave {
+        transform: translateY(105%);
+      }
+      .drawer-enter {
+        transform: translateY(0);
+      }
+    }
+    .scrollbar-thin::-webkit-scrollbar { width: 5px; }
+    .scrollbar-thin::-webkit-scrollbar-track { background: transparent; }
+    .scrollbar-thin::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.28); border-radius: 9999px; }
+    .pill-active {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: rgba(56, 189, 248, 0.55);
+      color: #e0f2fe;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.22);
+    }
+    .pulse-dot {
+      animation: pulseRing 2.2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+    @keyframes pulseRing {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(1.25); }
+    }
+  </style>
+</head>
+<body class="relative overflow-hidden">
+
+  <!-- Interactive Neural Network Canvas -->
+  <canvas id="neural-canvas"></canvas>
+
+  <!-- Top Navigation Bar -->
+  <header class="fixed top-3 left-3 right-3 z-20 flex items-center justify-between gap-2 px-3 sm:px-4 py-2 rounded-2xl glass shadow-2xl">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <span class="relative flex h-2.5 w-2.5 shrink-0">
+        <span class="pulse-dot absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75"></span>
+        <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-cyan-400"></span>
+      </span>
+      <div class="truncate">
+        <span class="font-semibold tracking-wider text-xs sm:text-sm text-white">MIDNIGHT BRIEF</span>
+        <span id="brief-date-badge" class="hidden sm:inline-block ml-2 text-[11px] px-2 py-0.5 rounded-full bg-slate-800/80 text-cyan-300 border border-cyan-500/25">2026-11-28</span>
+      </div>
+    </div>
+
+    <!-- Category Filters (Desktop) -->
+    <nav id="filter-bar" class="hidden md:flex items-center gap-1.5" aria-label="Category filters">
+      <button type="button" data-filter="all" class="filter-btn pill-active text-xs px-2.5 py-1 rounded-full border border-slate-700/80 text-slate-300 transition hover:border-cyan-400/50 cursor-pointer">全部</button>
+      <button type="button" data-filter="ai" class="filter-btn text-xs px-2.5 py-1 rounded-full border border-slate-700/80 text-slate-300 transition hover:border-cyan-400/50 cursor-pointer">AI & 工具</button>
+      <button type="button" data-filter="security" class="filter-btn text-xs px-2.5 py-1 rounded-full border border-slate-700/80 text-slate-300 transition hover:border-rose-400/50 cursor-pointer">Web 安全</button>
+      <button type="button" data-filter="world" class="filter-btn text-xs px-2.5 py-1 rounded-full border border-slate-700/80 text-slate-300 transition hover:border-violet-400/50 cursor-pointer">全球要闻</button>
+    </nav>
+
+    <!-- Action Controls -->
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button type="button" id="lang-toggle" class="text-xs font-medium px-2.5 py-1 rounded-full border border-slate-700 bg-slate-900/70 text-cyan-200 hover:border-cyan-400/60 transition cursor-pointer" title="Switch language">中 / EN</button>
+      <button type="button" id="pulse-btn" class="text-xs font-medium px-2.5 py-1 rounded-full border border-cyan-500/35 bg-cyan-500/10 text-cyan-200 hover:bg-cyan-500/25 transition cursor-pointer">⚡ 激发</button>
+      <button type="button" id="refresh-btn" class="hidden sm:inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-full border border-slate-700 bg-slate-900/70 text-slate-300 hover:border-emerald-400/50 hover:text-emerald-200 transition cursor-pointer" title="Toggle auto-refresh or refresh now">
+        <span id="refresh-label">30:00</span>
+      </button>
+      <button type="button" id="import-btn" class="text-xs px-2.5 py-1 rounded-full border border-slate-700 bg-slate-900/70 text-slate-300 hover:border-violet-400/50 hover:text-violet-200 transition cursor-pointer">JSON</button>
+    </div>
+  </header>
+
+  <!-- Mobile Filter Bar -->
+  <div id="mobile-filter-bar" class="fixed top-16 left-3 right-3 z-20 flex md:hidden items-center justify-center gap-1.5">
+    <button type="button" data-filter="all" class="filter-btn pill-active text-[11px] px-2.5 py-1 rounded-full border border-slate-700/80 glass text-slate-300 transition">全部</button>
+    <button type="button" data-filter="ai" class="filter-btn text-[11px] px-2.5 py-1 rounded-full border border-slate-700/80 glass text-slate-300 transition">AI & 工具</button>
+    <button type="button" data-filter="security" class="filter-btn text-[11px] px-2.5 py-1 rounded-full border border-slate-700/80 glass text-slate-300 transition">Web 安全</button>
+    <button type="button" data-filter="world" class="filter-btn text-[11px] px-2.5 py-1 rounded-full border border-slate-700/80 glass text-slate-300 transition">全球要闻</button>
+  </div>
+
+  <!-- Hover Tooltip -->
+  <div id="hover-tooltip" class="fixed z-30 pointer-events-none opacity-0 transition-opacity duration-150 max-w-xs px-3 py-2 rounded-xl glass-strong shadow-2xl">
+    <div id="tooltip-cat" class="text-[10px] uppercase tracking-wider font-semibold mb-0.5 text-cyan-300"></div>
+    <div id="tooltip-title" class="text-xs font-semibold text-white leading-snug"></div>
+    <div id="tooltip-hint" class="text-[10px] text-slate-400 mt-1">点击节点展开详情</div>
+  </div>
+
+  <!-- Node Detail Slide-Over Drawer -->
+  <aside id="detail-drawer" class="fixed z-30 top-16 md:top-16 right-3 bottom-3 left-3 md:left-auto md:w-[430px] rounded-2xl glass-strong shadow-2xl flex flex-col overflow-hidden transition-all duration-300 ease-out drawer-leave" aria-hidden="true">
+    <div class="flex items-start justify-between gap-3 px-5 pt-5 pb-3 border-b border-slate-800/80">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2 mb-1.5">
+          <span id="drawer-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full"></span>
+          <span id="drawer-date" class="text-[11px] text-slate-400"></span>
+        </div>
+        <h2 id="drawer-title" class="text-base sm:text-lg font-bold text-white leading-snug select-text"></h2>
+      </div>
+      <button type="button" id="close-drawer" class="shrink-0 w-8 h-8 rounded-full border border-slate-700/80 bg-slate-900/70 text-slate-300 hover:text-white hover:border-slate-500 flex items-center justify-center transition cursor-pointer" aria-label="Close">✕</button>
+    </div>
+
+    <div class="flex-1 overflow-y-auto scrollbar-thin px-5 py-4 space-y-4 select-text">
+      <div>
+        <h3 id="label-what" class="text-[11px] uppercase tracking-wider font-semibold text-cyan-300 mb-1.5">发生了什么</h3>
+        <p id="drawer-what" class="text-sm text-slate-200 leading-relaxed"></p>
+      </div>
+
+      <div>
+        <h3 id="label-why" class="text-[11px] uppercase tracking-wider font-semibold text-amber-300 mb-1.5">为什么重要 / 真实效果</h3>
+        <p id="drawer-why" class="text-sm text-slate-200 leading-relaxed"></p>
+      </div>
+
+      <div id="idea-box" class="p-3.5 rounded-xl bg-gradient-to-br from-cyan-500/12 via-indigo-500/10 to-fuchsia-500/10 border border-cyan-400/25">
+        <h3 id="label-idea" class="text-[11px] uppercase tracking-wider font-semibold text-fuchsia-300 mb-1.5">💡 可玩小项目点子</h3>
+        <p id="drawer-idea" class="text-sm text-slate-100 leading-relaxed"></p>
+      </div>
+
+      <div>
+        <h3 id="label-sources" class="text-[11px] uppercase tracking-wider font-semibold text-slate-400 mb-2">原始来源</h3>
+        <div id="drawer-sources" class="flex flex-wrap gap-2"></div>
+      </div>
+    </div>
+
+    <div class="px-5 py-3 border-t border-slate-800/80 flex items-center justify-between gap-2 bg-slate-950/50">
+      <button type="button" id="prev-node" class="text-xs px-3 py-1.5 rounded-lg border border-slate-700 text-slate-200 hover:border-cyan-400/60 hover:text-white transition cursor-pointer">← 上一条</button>
+      <span id="drawer-counter" class="text-xs text-slate-400">1 / 6</span>
+      <button type="button" id="next-node" class="text-xs px-3 py-1.5 rounded-lg border border-slate-700 text-slate-200 hover:border-cyan-400/60 hover:text-white transition cursor-pointer">下一条 →</button>
+    </div>
+  </aside>
+
+  <!-- JSON Import Modal -->
+  <div id="import-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+    <div class="w-full max-w-lg rounded-2xl glass-strong shadow-2xl p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="modal-title" class="text-base font-bold text-white">导入 / 更新情报数据 (data.json)</h3>
+        <button type="button" id="close-modal" class="w-7 h-7 rounded-full border border-slate-700 text-slate-300 hover:text-white cursor-pointer">✕</button>
+      </div>
+      <p id="modal-desc" class="text-xs text-slate-300 leading-relaxed">
+        部署到 GitHub Pages 后，页面会自动加载同目录下的 <code class="text-cyan-300">data.json</code> 并定时刷新。你也可以在这里上传或粘贴 JSON 立即预览更新效果。
+      </p>
+      <div class="flex items-center gap-2">
+        <label class="text-xs px-3 py-1.5 rounded-lg border border-cyan-500/40 bg-cyan-500/15 text-cyan-200 hover:bg-cyan-500/25 cursor-pointer transition">
+          <span id="upload-label">选择 data.json 文件</span>
+          <input type="file" id="json-file-input" accept=".json,application/json" class="hidden" />
+        </label>
+        <button type="button" id="download-json-btn" class="text-xs px-3 py-1.5 rounded-lg border border-slate-700 text-slate-200 hover:border-slate-500 transition cursor-pointer">导出当前 data.json</button>
+      </div>
+      <textarea id="json-textarea" rows="7" class="w-full rounded-xl bg-slate-950/80 border border-slate-700/80 p-3 text-xs font-mono text-slate-200 focus:outline-none focus:border-cyan-400 select-text" placeholder='{"date":"2026-11-28","nodes":[...]}'></textarea>
+      <div class="flex items-center justify-between gap-2">
+        <span id="modal-error" class="text-xs text-rose-400"></span>
+        <div class="flex items-center gap-2">
+          <button type="button" id="reset-default-btn" class="text-xs px-3 py-1.5 rounded-lg border border-slate-700 text-slate-300 hover:text-white cursor-pointer">恢复默认</button>
+          <button type="button" id="apply-json-btn" class="text-xs font-semibold px-4 py-1.5 rounded-lg bg-cyan-500 text-slate-950 hover:bg-cyan-400 cursor-pointer transition">应用数据</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Banner -->
+  <div id="toast" class="fixed bottom-14 left-1/2 -translate-x-1/2 z-40 pointer-events-none opacity-0 transition-opacity duration-300 px-4 py-2 rounded-full glass-strong text-xs text-cyan-200 border border-cyan-400/35 shadow-lg"></div>
+
+  <!-- Bottom Legend & Interaction Hint -->
+  <footer class="fixed bottom-3 left-3 right-3 z-20 flex items-center justify-between gap-2 pointer-events-none">
+    <div class="glass px-3 py-1.5 rounded-full text-[11px] text-slate-300 flex items-center gap-3 pointer-events-auto">
+      <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-sky-400 shadow-[0_0_8px_#38bdf8]"></span><span id="legend-ai">AI & 工具</span></span>
+      <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-rose-400 shadow-[0_0_8px_#fb7185]"></span><span id="legend-sec">Web 安全</span></span>
+      <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-violet-400 shadow-[0_0_8px_#a78bfa]"></span><span id="legend-world">全球要闻</span></span>
+    </div>
+    <div class="hidden sm:flex items-center gap-2 pointer-events-auto">
+      <span id="hint-bar" class="glass px-3 py-1.5 rounded-full text-[11px] text-slate-400">移动鼠标激发突触 · 点击节点阅读 · 拖拽节点重排</span>
+      <button type="button" id="reset-layout-btn" class="glass px-2.5 py-1.5 rounded-full text-[11px] text-slate-300 hover:text-white hover:border-cyan-400/40 transition cursor-pointer">重置布局</button>
+    </div>
+  </footer>
+
+  <script>
+    // Verified 2026-11-28 bilingual dataset
+    const DEFAULT_DATA = {
+  "date": "2026-11-28",
+  "refreshMinutes": 30,
+  "nodes": [
+    {
+      "id": "unterm-v073",
+      "category": "ai",
+      "date": "2026-11-27",
+      "nx": 0.28,
+      "ny": 0.32,
+      "links": [
+        "tierview",
+        "kaju-collab"
+      ],
+      "zh": {
+        "short": "Unterm v0.73",
+        "title": "Unterm v0.73 发布：专为 Claude Code / Codex 打造的纯 Rust GPU 终端",
+        "what": "11 月 27 日开源亮相的 Unterm v0.73 抛弃了 Electron，基于纯 Rust + wgpu 打造，专门解决多 AI 编程代理（Claude Code、Codex CLI、Antigravity）并发运行的 8 大痛点：低于 2ms 输入延迟、原生 Git Worktree 并行竞技场（一键拉起 2–3 个 Agent 在独立 worktree 比拼并合并胜出代码）、实时 Agent 驾驶舱与手机扫码 [Y/N] 审批。",
+        "why": "传统终端（iTerm2、Windows Terminal 等）是为单条命令设计的，同时跑多个 AI 编程 Agent 时容易出现文件互踩、切标签找确认提示、上下文爆仓等问题；Unterm 直接把多 Agent 协作做成终端原生能力。",
+        "idea": "用它的 Worktree 多 Agent 竞技场思路，给自己的小项目同时派两个不同模型分别写一套 UI 动画方案，对比实时 diff 后一键挑出最酷炫的版本。"
+      },
+      "en": {
+        "short": "Unterm v0.73",
+        "title": "Unterm v0.73 Ships: Pure-Rust GPU Terminal Built for Claude Code & Codex",
+        "what": "Debuting on Nov 27, 2026, Unterm v0.73 ditches Electron for pure Rust + wgpu and tackles 8 real pain points of running AI coding CLIs (Claude Code, Codex, Antigravity) all day: sub-2ms input latency, a native Git Worktree Fleet Arena to race 2–3 agents side-by-side without clobbering files, and cross-pane/mobile QR [Y/N] approvals.",
+        "why": "Legacy terminals were built for one command at a time. When you run multiple coding agents simultaneously, tab-hunting for approval prompts and broken TUI redraws kill momentum—Unterm makes multi-agent orchestration native to the terminal.",
+        "idea": "Use the isolated worktree arena pattern on your next side project: pit two coding agents against each other to build competing UI animations, diff the results live, and squash-merge the winner."
+      },
+      "sources": [
+        {
+          "label": "Unterm Official",
+          "url": "https://unterm.app/"
+        },
+        {
+          "label": "Emergent News",
+          "url": "https://emergent.sh/news/unterm-v0-73-pure-rust-gpu-terminal-claude"
+        }
+      ]
+    },
+    {
+      "id": "tierview",
+      "category": "ai",
+      "date": "2026-11-27",
+      "nx": 0.49,
+      "ny": 0.26,
+      "links": [
+        "unterm-v073",
+        "kaju-collab",
+        "cyberstrikeai"
+      ],
+      "zh": {
+        "short": "Tierview 路由审查",
+        "title": "Tierview 开源：按代码变更块粒度路由 AI 审查，成本直降 60%–80%",
+        "what": "11 月 27 日正式开源的 Tierview 不再把整份 Pull Request 全部丢给昂贵的旗舰模型，而是按 Git 单个 diff hunk（代码变更块）评估复杂度：格式、注释、变量重命名走便宜轻量模型，架构与安全敏感逻辑才路由给 Claude 等旗舰模型。",
+        "why": "在不牺牲核心审查质量的前提下，能把 AI 代码审查成本降低 60%–80%，支持按路径把鉴权与核心安全目录强制锁定走旗舰模型，并无缝接入 CLI、GitHub Actions 和 GitLab CI。",
+        "idea": "借用“按复杂度分级路由”的思路做一个本地编程搭子或桌面宠物：平时闲聊和格式提醒走超便宜的小模型，一旦检测到你打开鉴权、SQL 或加密文件，宠物自动切换旗舰模型进入“安全审计模式”。"
+      },
+      "en": {
+        "short": "Tierview Router",
+        "title": "Tierview Goes Open Source: Hunk-Level AI Code Review Cuts Costs 60–80%",
+        "what": "Officially released on Nov 27, 2026, Tierview evaluates every Git diff hunk independently—sending routine formatting tweaks and variable renames to cheap models while reserving frontier models like Claude for intricate logic and security-sensitive code.",
+        "why": "It trims AI code-review costs by 60% to 80% without watering down quality where it matters, lets you pin security-critical directories to top-tier models, and plugs straight into GitHub Actions, GitLab CI, and local CLIs.",
+        "idea": "Borrow this complexity-routing pattern for a local coding companion or desktop pet: use a cheap local model for banter, then snap into a frontier-backed 'Security Audit Mode' whenever you touch auth, SQL, or crypto code."
+      },
+      "sources": [
+        {
+          "label": "Emergent News",
+          "url": "https://emergent.sh/news/tierview-routes-claude-code-review-cheaper-ai"
+        }
+      ]
+    },
+    {
+      "id": "kaju-collab",
+      "category": "ai",
+      "date": "2026-11-27",
+      "nx": 0.25,
+      "ny": 0.62,
+      "links": [
+        "unterm-v073",
+        "tierview",
+        "drupal-cve"
+      ],
+      "zh": {
+        "short": "Kaju 协作批注",
+        "title": "Kaju 开源发布：把 Claude Code 会话变成可批注、可协作的“代码剧场”",
+        "what": "11 月 26–27 日发布的开源工具 Kaju，专门用于对 Claude Code 的开发会话进行行内批注、评论与团队协作，让原本只留在个人终端里的 AI 编程对话变成可复盘、可共享的工程记录。",
+        "why": "当越来越多代码由 AI 代理多轮迭代生成，只看最终 Git Diff 往往看不出“为什么当初这么设计”；把 Agent 会话本身变成可评论的文档，正在成为 AI 时代代码评审的新习惯。",
+        "idea": "结合你的学习记录需求，把每次用 AI 调试 Web 安全靶场或写创意小项目的完整会话自动导出并高亮关键踩坑点，沉淀成带批注的交互式学习卡片。"
+      },
+      "en": {
+        "short": "Kaju Collab",
+        "title": "Kaju Launches Open-Source Annotation & Collaboration for Claude Code Sessions",
+        "what": "Released Nov 26–27, 2026, Kaju is an open-source tool that lets teams annotate, comment on, and collaborate directly inside Claude Code sessions—turning ephemeral terminal transcripts into reviewable engineering artifacts.",
+        "why": "When AI agents iterate through dozens of steps to produce code, a raw Git diff hides the reasoning behind key decisions. Annotating the agent session itself is quickly becoming the new code-review layer.",
+        "idea": "Turn your own AI coding or web-security lab sessions into annotated, shareable study cards that highlight every dead end, breakthrough, and final fix."
+      },
+      "sources": [
+        {
+          "label": "Emergent News",
+          "url": "https://emergent.sh/news/kaju-launches-annotation-tool-claude-code"
+        }
+      ]
+    },
+    {
+      "id": "drupal-cve",
+      "category": "security",
+      "date": "2026-11-26",
+      "nx": 0.56,
+      "ny": 0.66,
+      "links": [
+        "cyberstrikeai",
+        "kaju-collab"
+      ],
+      "zh": {
+        "short": "Drupal 接管漏洞",
+        "title": "Drupal 警告高危站点接管漏洞 CVE-2026-136716 正遭在野活跃利用",
+        "what": "11 月 26 日，Drupal 官方发布紧急安全警报：核心组件出现新的“极高危（highly critical）”站点接管漏洞 CVE-2026-136716，并已确认在野活跃利用。成因是安装程序对异常/不完整安装状态检查不当，甚至绕过了此前 Fail2Install（CVE-2026-132165）的修复补丁。",
+        "why": "这是 Web 安全学习里教科书级的“状态机边界与补丁绕过”案例——即便修复了常规安装路径，只要生产环境存在异常或半途中断的安装状态，攻击者仍可能直接接管整个站点。",
+        "idea": "在你的 Web 安全学习笔记里专门开一个“状态机与异常分支漏洞”主题，对照 Fail2Install 与 CVE-2026-136716，练习审计 Web 应用在初始化、重试与异常回滚时的状态校验。"
+      },
+      "en": {
+        "short": "Drupal Takeover",
+        "title": "Drupal Warns of Actively Exploited Site Takeover Flaw (CVE-2026-136716)",
+        "what": "On Nov 26, 2026, Drupal warned of a new 'highly critical' core vulnerability (CVE-2026-136716) under active exploitation in the wild. Caused by improper checking of unusual or incomplete install states, it allows full site takeover even after the earlier Fail2Install (CVE-2026-132165) patch.",
+        "why": "It's a textbook web-security lesson in state-machine edge cases and patch bypasses: even after locking down the happy path, leftover or interrupted installation states on production sites can hand attackers the keys.",
+        "idea": "Add a 'State-Machine & Edge-Case Flaws' section to your web-security study notes and practice auditing installer, onboarding, and error-recovery routes in open-source web apps."
+      },
+      "sources": [
+        {
+          "label": "The Hacker News",
+          "url": "https://thehackernews.com/2026/11/drupal-warns-of-new-highly-critical.html"
+        }
+      ]
+    },
+    {
+      "id": "cyberstrikeai",
+      "category": "security",
+      "date": "2026-11-26",
+      "nx": 0.69,
+      "ny": 0.34,
+      "links": [
+        "tierview",
+        "drupal-cve",
+        "world-ukraine-perm"
+      ],
+      "zh": {
+        "short": "CyberStrikeAI 下架",
+        "title": "7,000+ 星开源 AI 渗透框架 CyberStrikeAI 因遭恶意滥用被紧急关停",
+        "what": "安全公司 ThreatBook 于 11 月 26 日宣布立即关停拥有 7,000+ GitHub Stars 的开源 AI 自动化渗透测试框架 CyberStrikeAI（AOF），原因是该框架被多次滥用于真实恶意网络攻击；闭源企业版仅保留给通过核验的客户。",
+        "why": "AI Agent 驱动的自动化攻击框架已从概念演示走向实战滥用，开源双用途安全工具的合规边界正在迅速收紧。学习 Web 安全时，理解自动化 Agent 如何串联“侦察 → 发现 → 验证”并建立检测规则越来越重要。",
+        "idea": "在本地合法靶场（如 OWASP Juice Shop）里从蓝队防御视角抓包，写一套轻量日志规则专门识别 AI Agent 式的连续试探与多步探测流量。"
+      },
+      "en": {
+        "short": "CyberStrikeAI Pulled",
+        "title": "Open-Source AI Pentest Framework CyberStrikeAI (7k+ Stars) Taken Offline",
+        "what": "On Nov 26, 2026, ThreatBook abruptly discontinued the open-source edition of CyberStrikeAI—an AI-driven offensive framework with over 7,000 GitHub stars—after repeated abuse in malicious campaigns, keeping only a vetted closed-source enterprise edition.",
+        "why": "Agentic offensive frameworks have crossed from demo to live abuse. For web-security learners, understanding how automated agents chain recon, discovery, and validation—and how defenders spot that traffic—is becoming a core skill.",
+        "idea": "Spin up a local legal target like OWASP Juice Shop and write a lightweight log detector that flags automated, agent-style multi-step probing patterns."
+      },
+      "sources": [
+        {
+          "label": "Infosecurity Magazine",
+          "url": "https://www.infosecurity-magazine.com/news/cyberstrikeai-shut-down-threatbook/"
+        }
+      ]
+    },
+    {
+      "id": "world-ukraine-perm",
+      "category": "world",
+      "date": "2026-11-27",
+      "nx": 0.75,
+      "ny": 0.62,
+      "links": [
+        "cyberstrikeai"
+      ],
+      "zh": {
+        "short": "俄乌外交与核潜艇",
+        "title": "美俄乌停火喊话与俄海军“亚森-M”级新核潜艇“彼尔姆”号入列",
+        "what": "11 月 27 日，据 ABC GMA First Look 报道，美国总统特朗普表示已要求俄罗斯总统普京停止对欧洲领土的军事行动，希望促成俄乌停战协议；同日克里姆林宫宣布，普京在北德文斯克出席了“亚森-M”级多用途核潜艇“彼尔姆”号（Perm）的入列升旗仪式并召开核潜艇编队发展会议。",
+        "why": "外交停火施压与战略军备入列在同一天交汇，反映欧洲安全局势仍处于谈判博弈与军事威慑并行的敏感节点。",
+        "idea": "后续可以给这类持续发酵的全球要闻加上“时间线轴突”，把多天的相关节点连成一条可追踪的演变脉络。"
+      },
+      "en": {
+        "short": "Ukraine & Sub Perm",
+        "title": "Ukraine Ceasefire Push Alongside Commissioning of Russian Nuclear Sub Perm",
+        "what": "On Nov 27, 2026, ABC's GMA First Look reported President Donald Trump said he urged Russian President Vladimir Putin to pull back on military aggression against European territories toward a Ukraine settlement. The same day, the Kremlin announced Putin commissioned the Yasen-M class nuclear submarine Perm in Severodvinsk.",
+        "why": "Diplomatic ceasefire pressure unfolding alongside fresh strategic naval deployments underscores how tense and fluid European security remains.",
+        "idea": "Extend this neural graph with chronological 'story threads' so multi-week geopolitical shifts link into a living timeline."
+      },
+      "sources": [
+        {
+          "label": "ABC GMA First Look",
+          "url": "https://www.youtube.com/watch?v=nGOXZu3uwQk"
+        },
+        {
+          "label": "Kremlin Official",
+          "url": "http://en.kremlin.ru/events/president/news/81371"
+        }
+      ]
+    }
+  ]
+};
+
+    const CATEGORY_META = {
+      ai: { color: "#38bdf8", glow: "rgba(56, 189, 248, 0.55)", badgeBg: "rgba(56, 189, 248, 0.16)", badgeText: "#7dd3fc", zh: "AI & 工具", en: "AI & Tools" },
+      security: { color: "#fb7185", glow: "rgba(251, 113, 133, 0.55)", badgeBg: "rgba(251, 113, 133, 0.16)", badgeText: "#fda4af", zh: "Web 安全", en: "Web Security" },
+      world: { color: "#a78bfa", glow: "rgba(167, 139, 250, 0.55)", badgeBg: "rgba(167, 139, 250, 0.16)", badgeText: "#c4b5fd", zh: "全球要闻", en: "World News" }
+    };
+
+    const UI_TEXT = {
+      zh: {
+        all: "全部", ai: "AI & 工具", security: "Web 安全", world: "全球要闻",
+        pulse: "⚡ 激发", what: "发生了什么", why: "为什么重要 / 真实效果", idea: "💡 可玩小项目点子",
+        sources: "原始来源", prev: "← 上一条", next: "下一条 →", hoverHint: "点击节点展开详情",
+        hintBar: "移动鼠标激发突触 · 点击节点阅读 · 拖拽节点重排", resetLayout: "重置布局",
+        modalTitle: "导入 / 更新情报数据 (data.json)",
+        modalDesc: "部署到 GitHub Pages 后，页面会自动加载同目录下的 data.json 并定时刷新。你也可以在这里上传或粘贴 JSON 立即预览更新效果。",
+        uploadLabel: "选择 data.json 文件", downloadJson: "导出当前 data.json",
+        resetDefault: "恢复默认", applyJson: "应用数据",
+        toastPulse: "神经突触全网激发中 ⚡", toastReset: "神经网络布局已重置",
+        toastApplied: "已加载新情报节点", toastRefreshed: "已检查最新情报数据"
+      },
+      en: {
+        all: "All", ai: "AI & Tools", security: "Web Security", world: "World News",
+        pulse: "⚡ Pulse", what: "What Changed", why: "Why It Matters", idea: "💡 Fun Thing to Build",
+        sources: "Verified Sources", prev: "← Prev", next: "Next →", hoverHint: "Click node to inspect",
+        hintBar: "Glide to spark synapses · Click nodes to read · Drag to rearrange", resetLayout: "Reset Layout",
+        modalTitle: "Import / Update Feed (data.json)",
+        modalDesc: "When hosted on GitHub Pages, this page auto-fetches ./data.json on a timer. You can also upload or paste JSON here to preview updates live.",
+        uploadLabel: "Choose data.json", downloadJson: "Export data.json",
+        resetDefault: "Reset Default", applyJson: "Apply Data",
+        toastPulse: "Synaptic cascade firing ⚡", toastReset: "Neural layout reset",
+        toastApplied: "Loaded updated intelligence nodes", toastRefreshed: "Checked for fresh feed data"
+      }
+    };
+
+    // App State
+    let appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+    let lang = "zh";
+    let activeFilter = "all";
+    let selectedNodeId = null;
+    let hoveredNodeId = null;
+    let draggingNode = null;
+    let dragOffset = { x: 0, y: 0 };
+    let pointerDownPos = { x: 0, y: 0 };
+    let wasDragged = false;
+    let countdownSeconds = (DEFAULT_DATA.refreshMinutes || 30) * 60;
+    let autoRefreshEnabled = true;
+
+    // Canvas State
+    const canvas = document.getElementById("neural-canvas");
+    const ctx = canvas.getContext("2d");
+    let width = window.innerWidth;
+    let height = window.innerHeight;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    const mouse = { x: -9999, y: -9999, vx: 0, vy: 0, active: false };
+    let ambientNeurons = [];
+    let storyNodes = [];
+    let sparks = [];
+    let ripples = [];
+    let impulses = [];
+    let animFrameId = null;
+    let timerIntervalId = null;
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.opacity = "1";
+      clearTimeout(el._t);
+      el._t = setTimeout(() => { el.style.opacity = "0"; }, 2200);
+    }
+
+    // Generate organic brain-cortex ambient neurons
+    function initAmbientNeurons() {
+      ambientNeurons = [];
+      const count = width < 768 ? 55 : 95;
+      const cx = width * 0.5;
+      const cy = height * 0.52;
+      const rx = Math.min(width * 0.42, 460);
+      const ry = Math.min(height * 0.36, 310);
+
+      for (let i = 0; i < count; i++) {
+        // Two-hemisphere organic ellipse distribution
+        const angle = Math.random() * Math.PI * 2;
+        const r = Math.sqrt(Math.random());
+        const lobeShift = Math.cos(angle) >= 0 ? 0.06 : -0.06;
+        const px = cx + (Math.cos(angle) * r + lobeShift) * rx;
+        const py = cy + Math.sin(angle) * r * ry * (1 - 0.12 * Math.abs(Math.cos(angle * 2)));
+        ambientNeurons.push({
+          x: px,
+          y: py,
+          ox: px,
+          oy: py,
+          vx: (Math.random() - 0.5) * 0.25,
+          vy: (Math.random() - 0.5) * 0.25,
+          r: 1.4 + Math.random() * 2.0,
+          phase: Math.random() * Math.PI * 2,
+          excite: 0
+        });
+      }
+    }
+
+    function initStoryNodes(resetPositions = true) {
+      const padX = width < 768 ? 58 : 110;
+      const padTop = width < 768 ? 115 : 105;
+      const padBottom = 85;
+      const usableW = Math.max(200, width - padX * 2);
+      const usableH = Math.max(200, height - padTop - padBottom);
+
+      const prevMap = new Map(storyNodes.map(n => [n.id, n]));
+      storyNodes = appData.nodes.map((item, idx) => {
+        const existing = !resetPositions ? prevMap.get(item.id) : null;
+        const defaultNx = typeof item.nx === "number" ? item.nx : (0.2 + 0.6 * ((idx % 3) / 2));
+        const defaultNy = typeof item.ny === "number" ? item.ny : (0.3 + 0.4 * Math.floor(idx / 3));
+        const x = existing ? Math.min(width - padX, Math.max(padX, existing.x)) : padX + defaultNx * usableW;
+        const y = existing ? Math.min(height - padBottom, Math.max(padTop, existing.y)) : padTop + defaultNy * usableH;
+        return {
+          ...item,
+          x,
+          y,
+          tx: x,
+          ty: y,
+          radius: width < 768 ? 15 : 18,
+          phase: idx * 1.15,
+          excite: 0.4
+        };
+      });
+    }
+
+    function spawnImpulse(fromNode, toNode, color) {
+      impulses.push({
+        from: fromNode,
+        to: toNode,
+        t: 0,
+        speed: 0.012 + Math.random() * 0.014,
+        color: color || "#38bdf8"
+      });
+    }
+
+    function triggerCascade() {
+      storyNodes.forEach(n => {
+        n.excite = 1.0;
+        (n.links || []).forEach(targetId => {
+          const target = storyNodes.find(s => s.id === targetId);
+          if (target) {
+            const meta = CATEGORY_META[n.category] || CATEGORY_META.ai;
+            spawnImpulse(n, target, meta.color);
+          }
+        });
+      });
+      ripples.push({ x: width / 2, y: height / 2, r: 10, maxR: Math.max(width, height) * 0.55, alpha: 0.45, color: "#38bdf8" });
+      ambientNeurons.forEach(a => { a.excite = Math.min(1, a.excite + 0.6); });
+    }
+
+    function resizeCanvas() {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      canvas.style.width = width + "px";
+      canvas.style.height = height + "px";
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      initAmbientNeurons();
+      initStoryNodes(true);
+    }
+
+    function isNodeVisible(node) {
+      return activeFilter === "all" || node.category === activeFilter;
+    }
+
+    function drawFrame(now) {
+      const t = now * 0.001;
+      ctx.clearRect(0, 0, width, height);
+
+      // Deep cortical radial background
+      const bgGrad = ctx.createRadialGradient(width * 0.5, height * 0.5, 40, width * 0.5, height * 0.5, Math.max(width, height) * 0.72);
+      bgGrad.addColorStop(0, "#0b132b");
+      bgGrad.addColorStop(0.5, "#060b1c");
+      bgGrad.addColorStop(1, "#03050d");
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, width, height);
+
+      // Mouse bioluminescent halo
+      if (mouse.active) {
+        const mGrad = ctx.createRadialGradient(mouse.x, mouse.y, 2, mouse.x, mouse.y, 175);
+        mGrad.addColorStop(0, "rgba(56, 189, 248, 0.16)");
+        mGrad.addColorStop(0.45, "rgba(129, 140, 248, 0.06)");
+        mGrad.addColorStop(1, "rgba(56, 189, 248, 0)");
+        ctx.fillStyle = mGrad;
+        ctx.beginPath();
+        ctx.arc(mouse.x, mouse.y, 175, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Update & draw ambient neurons + mesh connections
+      for (let i = 0; i < ambientNeurons.length; i++) {
+        const a = ambientNeurons[i];
+        a.x += a.vx + Math.sin(t * 0.6 + a.phase) * 0.08;
+        a.y += a.vy + Math.cos(t * 0.5 + a.phase) * 0.08;
+        // Soft spring back to home position
+        a.x += (a.ox - a.x) * 0.015;
+        a.y += (a.oy - a.y) * 0.015;
+        a.excite *= 0.965;
+
+        if (mouse.active) {
+          const dx = mouse.x - a.x;
+          const dy = mouse.y - a.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 155 && dist > 1) {
+            const pull = (1 - dist / 155);
+            a.x += (dx / dist) * pull * 1.15;
+            a.y += (dy / dist) * pull * 1.15;
+            a.excite = Math.max(a.excite, pull * 0.95);
+            // Draw glowing electric filament from cursor to ambient neuron
+            ctx.strokeStyle = `rgba(56, 189, 248, ${pull * 0.34})`;
+            ctx.lineWidth = 0.9;
+            ctx.beginPath();
+            ctx.moveTo(mouse.x, mouse.y);
+            ctx.lineTo(a.x, a.y);
+            ctx.stroke();
+          }
+        }
+      }
+
+      // Ambient neuron-to-neuron web
+      const maxLinkDist = width < 768 ? 95 : 125;
+      for (let i = 0; i < ambientNeurons.length; i++) {
+        const a = ambientNeurons[i];
+        for (let j = i + 1; j < ambientNeurons.length; j++) {
+          const b = ambientNeurons[j];
+          const dist = Math.hypot(a.x - b.x, a.y - b.y);
+          if (dist < maxLinkDist) {
+            const alpha = (1 - dist / maxLinkDist) * (0.11 + (a.excite + b.excite) * 0.22);
+            ctx.strokeStyle = `rgba(125, 211, 252, ${Math.min(0.5, alpha)})`;
+            ctx.lineWidth = 0.7;
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+            ctx.stroke();
+          }
+        }
+      }
+
+      // Draw ambient dots
+      for (let i = 0; i < ambientNeurons.length; i++) {
+        const a = ambientNeurons[i];
+        const glow = 0.25 + 0.2 * Math.sin(t * 2 + a.phase) + a.excite * 0.65;
+        ctx.fillStyle = `rgba(148, 210, 255, ${Math.min(0.95, glow)})`;
+        ctx.beginPath();
+        ctx.arc(a.x, a.y, a.r + a.excite * 1.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Helper: crisp vector glyph inside each glassmorphic neuron core
+      function drawCategoryGlyph(category, cx, cy, r, color, active) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.strokeStyle = active ? "#ffffff" : color;
+        ctx.fillStyle = active ? "#ffffff" : color;
+        ctx.lineWidth = 1.5;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+
+        if (category === "ai") {
+          // 4-point neural star + core nucleus
+          const s = r * 0.48;
+          ctx.beginPath();
+          ctx.moveTo(0, -s);
+          ctx.quadraticCurveTo(s * 0.14, -s * 0.14, s, 0);
+          ctx.quadraticCurveTo(s * 0.14, s * 0.14, 0, s);
+          ctx.quadraticCurveTo(-s * 0.14, s * 0.14, -s, 0);
+          ctx.quadraticCurveTo(-s * 0.14, -s * 0.14, 0, -s);
+          ctx.closePath();
+          ctx.fill();
+        } else if (category === "security") {
+          // Geometric shield + center pulse dot
+          const s = r * 0.44;
+          ctx.beginPath();
+          ctx.moveTo(0, -s * 1.05);
+          ctx.lineTo(s * 0.88, -s * 0.55);
+          ctx.lineTo(s * 0.74, s * 0.25);
+          ctx.quadraticCurveTo(0, s * 1.02, 0, s * 1.08);
+          ctx.quadraticCurveTo(0, s * 1.02, -s * 0.74, s * 0.25);
+          ctx.lineTo(-s * 0.88, -s * 0.55);
+          ctx.closePath();
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(0, 0, s * 0.22, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          // Minimalist meridian globe
+          const s = r * 0.44;
+          ctx.beginPath();
+          ctx.arc(0, 0, s, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.ellipse(0, 0, s * 0.46, s, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(-s, 0);
+          ctx.lineTo(s, 0);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // Draw story-to-story axons (dual-strand gradient neural pathways)
+      const drawnPairs = new Set();
+      storyNodes.forEach(node => {
+        const meta = CATEGORY_META[node.category] || CATEGORY_META.ai;
+        (node.links || []).forEach(targetId => {
+          const target = storyNodes.find(s => s.id === targetId);
+          if (!target) return;
+          const pairKey = [node.id, target.id].sort().join("--");
+          if (drawnPairs.has(pairKey)) return;
+          drawnPairs.add(pairKey);
+
+          const targetMeta = CATEGORY_META[target.category] || CATEGORY_META.ai;
+          const bothVisible = isNodeVisible(node) && isNodeVisible(target);
+          const highlighted = hoveredNodeId === node.id || hoveredNodeId === target.id || selectedNodeId === node.id || selectedNodeId === target.id;
+          const midX = (node.x + target.x) * 0.5;
+          const midY = (node.y + target.y) * 0.5 - 30;
+
+          const grad = ctx.createLinearGradient(node.x, node.y, target.x, target.y);
+          grad.addColorStop(0, meta.color);
+          grad.addColorStop(1, targetMeta.color);
+
+          ctx.save();
+          // Soft outer axon sheath
+          if (bothVisible) {
+            ctx.strokeStyle = grad;
+            ctx.globalAlpha = highlighted ? 0.26 : 0.1;
+            ctx.lineWidth = highlighted ? 6 : 3.5;
+            ctx.beginPath();
+            ctx.moveTo(node.x, node.y);
+            ctx.quadraticCurveTo(midX, midY, target.x, target.y);
+            ctx.stroke();
+          }
+          // Crisp inner axon filament
+          ctx.strokeStyle = highlighted ? grad : (bothVisible ? "rgba(148, 163, 184, 0.34)" : "rgba(71, 85, 105, 0.08)");
+          ctx.globalAlpha = highlighted ? 0.92 : 1;
+          ctx.lineWidth = highlighted ? 1.8 : 1.05;
+          ctx.beginPath();
+          ctx.moveTo(node.x, node.y);
+          ctx.quadraticCurveTo(midX, midY, target.x, target.y);
+          ctx.stroke();
+          ctx.restore();
+
+          // Occasional organic synaptic firing
+          if (bothVisible && Math.random() < 0.005) {
+            spawnImpulse(node, target, meta.color);
+          }
+        });
+
+        // Delicate filaments from each story node to nearby ambient neurons
+        const vis = isNodeVisible(node);
+        if (vis) {
+          for (let i = 0; i < ambientNeurons.length; i += 3) {
+            const a = ambientNeurons[i];
+            const dist = Math.hypot(node.x - a.x, node.y - a.y);
+            if (dist < 135) {
+              ctx.strokeStyle = `rgba(148, 163, 184, ${(1 - dist / 135) * 0.18})`;
+              ctx.lineWidth = 0.7;
+              ctx.beginPath();
+              ctx.moveTo(node.x, node.y);
+              ctx.lineTo(a.x, a.y);
+              ctx.stroke();
+            }
+          }
+        }
+      });
+
+      // Draw & update comet-tail electric impulses along axons
+      for (let i = impulses.length - 1; i >= 0; i--) {
+        const imp = impulses[i];
+        imp.t += imp.speed;
+        if (imp.t >= 1) {
+          imp.to.excite = Math.min(1, imp.to.excite + 0.55);
+          impulses.splice(i, 1);
+          continue;
+        }
+        const midX = (imp.from.x + imp.to.x) * 0.5;
+        const midY = (imp.from.y + imp.to.y) * 0.5 - 30;
+        const evalCurve = (val) => {
+          const u = 1 - val;
+          return {
+            x: u * u * imp.from.x + 2 * u * val * midX + val * val * imp.to.x,
+            y: u * u * imp.from.y + 2 * u * val * midY + val * val * imp.to.y
+          };
+        };
+
+        const head = evalCurve(imp.t);
+        const tail = evalCurve(Math.max(0, imp.t - 0.09));
+        const tailGrad = ctx.createLinearGradient(tail.x, tail.y, head.x, head.y);
+        tailGrad.addColorStop(0, "rgba(255, 255, 255, 0)");
+        tailGrad.addColorStop(0.6, imp.color);
+        tailGrad.addColorStop(1, "#ffffff");
+
+        ctx.save();
+        ctx.strokeStyle = tailGrad;
+        ctx.lineWidth = 2.6;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(tail.x, tail.y);
+        ctx.lineTo(head.x, head.y);
+        ctx.stroke();
+
+        ctx.fillStyle = "#ffffff";
+        ctx.shadowColor = imp.color;
+        ctx.shadowBlur = 12;
+        ctx.beginPath();
+        ctx.arc(head.x, head.y, 2.4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Draw harmonic click ripples
+      for (let i = ripples.length - 1; i >= 0; i--) {
+        const rp = ripples[i];
+        rp.r += 4.2;
+        rp.alpha *= 0.94;
+        if (rp.alpha < 0.01 || rp.r > rp.maxR) {
+          ripples.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.strokeStyle = `rgba(125, 211, 252, ${rp.alpha})`;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = `rgba(196, 181, 253, ${rp.alpha * 0.5})`;
+        ctx.lineWidth = 0.8;
+        ctx.beginPath();
+        ctx.arc(rp.x, rp.y, Math.max(2, rp.r * 0.72), 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Draw spark trail particles
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const sp = sparks[i];
+        sp.x += sp.vx;
+        sp.y += sp.vy;
+        sp.life -= 0.032;
+        if (sp.life <= 0) {
+          sparks.splice(i, 1);
+          continue;
+        }
+        ctx.fillStyle = `rgba(186, 230, 253, ${sp.life * 0.75})`;
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, sp.size * sp.life, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Draw sculptural glassmorphic neural nodes
+      storyNodes.forEach(node => {
+        if (draggingNode !== node) {
+          node.x += Math.sin(t * 0.85 + node.phase) * 0.13;
+          node.y += Math.cos(t * 0.75 + node.phase) * 0.13;
+        }
+        node.excite *= 0.955;
+
+        const meta = CATEGORY_META[node.category] || CATEGORY_META.ai;
+        const visible = isNodeVisible(node);
+        const isHover = hoveredNodeId === node.id;
+        const isSelected = selectedNodeId === node.id;
+        const isActive = isHover || isSelected;
+        const alpha = visible ? 1 : 0.16;
+        const breathe = Math.sin(t * 2.2 + node.phase) * 1.8;
+        const baseR = (width < 768 ? 19 : 23) + (isHover ? 3.5 : 0) + (isSelected ? 2.5 : 0);
+
+        // Curved magnetic filament from cursor to story node
+        if (mouse.active && visible) {
+          const dist = Math.hypot(mouse.x - node.x, mouse.y - node.y);
+          if (dist < 210) {
+            const p = 1 - dist / 210;
+            const cpx = (mouse.x + node.x) * 0.5 + Math.sin(t * 3 + node.phase) * 18;
+            const cpy = (mouse.y + node.y) * 0.5 - 16;
+            ctx.save();
+            ctx.strokeStyle = meta.color;
+            ctx.globalAlpha = p * 0.55;
+            ctx.lineWidth = 1.15;
+            ctx.beginPath();
+            ctx.moveTo(mouse.x, mouse.y);
+            ctx.quadraticCurveTo(cpx, cpy, node.x, node.y);
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+
+        // 1. Soft atmospheric bioluminescent halo (refined, non-muddy)
+        const auraR = baseR * 2.6 + breathe + node.excite * 16;
+        const aura = ctx.createRadialGradient(node.x, node.y, baseR * 0.55, node.x, node.y, auraR);
+        aura.addColorStop(0, meta.glow);
+        aura.addColorStop(0.45, meta.badgeBg);
+        aura.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = aura;
+        ctx.beginPath();
+        ctx.arc(node.x, node.y, auraR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 2. Organic swaying micro-dendrites radiating from soma
+        const dendriteCount = 6;
+        for (let d = 0; d < dendriteCount; d++) {
+          const ang = (d / dendriteCount) * Math.PI * 2 + node.phase * 0.4 + Math.sin(t * 0.7 + d) * 0.08;
+          const len = baseR + (isActive ? 17 : 11) + Math.sin(t * 1.8 + d * 1.7 + node.phase) * 2.5;
+          const sx = node.x + Math.cos(ang) * (baseR + 2);
+          const sy = node.y + Math.sin(ang) * (baseR + 2);
+          const ex = node.x + Math.cos(ang) * len;
+          const ey = node.y + Math.sin(ang) * len;
+          const cx = node.x + Math.cos(ang + 0.16) * ((baseR + len) * 0.5);
+          const cy = node.y + Math.sin(ang + 0.16) * ((baseR + len) * 0.5);
+
+          ctx.strokeStyle = isActive ? meta.badgeText : meta.color;
+          ctx.globalAlpha = alpha * (isActive ? 0.65 : 0.28);
+          ctx.lineWidth = 0.9;
+          ctx.beginPath();
+          ctx.moveTo(sx, sy);
+          ctx.quadraticCurveTo(cx, cy, ex, ey);
+          ctx.stroke();
+
+          ctx.fillStyle = isActive ? "#ffffff" : meta.badgeText;
+          ctx.beginPath();
+          ctx.arc(ex, ey, isActive ? 1.8 : 1.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = alpha;
+
+        // 3. Precision rotating orbital HUD reticle
+        const spin = t * (isActive ? 0.9 : 0.28) + node.phase;
+        const orbitR = baseR + 7.5 + breathe * 0.25;
+        ctx.save();
+        ctx.translate(node.x, node.y);
+        ctx.rotate(spin);
+        ctx.strokeStyle = isActive ? "rgba(255, 255, 255, 0.75)" : meta.color;
+        ctx.globalAlpha = alpha * (isActive ? 0.85 : 0.42);
+        ctx.lineWidth = 1.1;
+        for (let seg = 0; seg < 3; seg++) {
+          const a0 = seg * ((Math.PI * 2) / 3) + 0.18;
+          const a1 = a0 + 1.15;
+          ctx.beginPath();
+          ctx.arc(0, 0, orbitR, a0, a1);
+          ctx.stroke();
+        }
+        // Tiny orbiting synaptic satellite
+        ctx.fillStyle = "#ffffff";
+        ctx.shadowColor = meta.color;
+        ctx.shadowBlur = 8;
+        ctx.beginPath();
+        ctx.arc(orbitR, 0, isActive ? 2.4 : 1.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // 4. Obsidian Frosted-Glass Crystal Soma Core
+        const glassGrad = ctx.createRadialGradient(
+          node.x - baseR * 0.32,
+          node.y - baseR * 0.35,
+          baseR * 0.1,
+          node.x,
+          node.y,
+          baseR
+        );
+        glassGrad.addColorStop(0, "rgba(30, 41, 72, 0.96)");
+        glassGrad.addColorStop(0.62, "rgba(10, 17, 36, 0.94)");
+        glassGrad.addColorStop(1, meta.badgeBg);
+
+        ctx.save();
+        ctx.fillStyle = glassGrad;
+        ctx.shadowColor = meta.color;
+        ctx.shadowBlur = isActive ? 24 : 12;
+        ctx.beginPath();
+        ctx.arc(node.x, node.y, baseR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Subsurface colored inner crescent glow at bottom edge
+        const rimGrad = ctx.createLinearGradient(node.x, node.y - baseR, node.x, node.y + baseR);
+        rimGrad.addColorStop(0, "rgba(255, 255, 255, 0.65)");
+        rimGrad.addColorStop(0.35, "rgba(255, 255, 255, 0.12)");
+        rimGrad.addColorStop(1, meta.color);
+        ctx.strokeStyle = isActive ? "#ffffff" : rimGrad;
+        ctx.lineWidth = isActive ? 1.8 : 1.35;
+        ctx.beginPath();
+        ctx.arc(node.x, node.y, baseR, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Top-left glass specular glint
+        ctx.fillStyle = "rgba(255, 255, 255, 0.16)";
+        ctx.beginPath();
+        ctx.ellipse(node.x - baseR * 0.28, node.y - baseR * 0.36, baseR * 0.34, baseR * 0.16, -0.55, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 5. Crisp Vector Category Glyph inside core
+        drawCategoryGlyph(node.category, node.x, node.y, baseR, meta.badgeText, isActive);
+
+        // 6. Ultra-clean Borderless Constellation Typography (no clunky pill box)
+        const labelText = (node[lang] && node[lang].short) ? node[lang].short : node.id;
+        const shortDate = (node.date || "").slice(5).replace("-", "/");
+        const tagCode = node.category === "ai" ? "AI" : (node.category === "security" ? "SEC" : "WLD");
+        const ly = node.y + baseR + 16;
+
+        ctx.save();
+        // Whisper-thin luminous hairline connector beneath the orbital ring
+        const barW = isActive ? 26 : 16;
+        const barGrad = ctx.createLinearGradient(node.x - barW / 2, ly, node.x + barW / 2, ly);
+        barGrad.addColorStop(0, "rgba(255,255,255,0)");
+        barGrad.addColorStop(0.5, isActive ? "#ffffff" : meta.color);
+        barGrad.addColorStop(1, "rgba(255,255,255,0)");
+        ctx.strokeStyle = barGrad;
+        ctx.lineWidth = isActive ? 1.5 : 1;
+        ctx.beginPath();
+        ctx.moveTo(node.x - barW / 2, ly);
+        ctx.lineTo(node.x + barW / 2, ly);
+        ctx.stroke();
+
+        // Crisp floating title with soft dark halo for effortless legibility
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        ctx.font = `${isActive ? "600" : "500"} ${width < 768 ? 11.5 : 13}px Inter, -apple-system, sans-serif`;
+        ctx.shadowColor = "rgba(4, 7, 18, 0.95)";
+        ctx.shadowBlur = 10;
+        ctx.fillStyle = isActive ? "#ffffff" : "rgba(241, 245, 249, 0.92)";
+        ctx.fillText(labelText, node.x, ly + 6);
+
+        // Minimalist tracked micro-tag underneath (e.g., AI · 11/27)
+        ctx.shadowBlur = 6;
+        ctx.font = `500 9.5px ui-monospace, SFMono-Regular, Menlo, monospace`;
+        ctx.fillStyle = isActive ? meta.badgeText : "rgba(148, 163, 184, 0.72)";
+        ctx.fillText(`${tagCode} · ${shortDate}`, node.x, ly + 24);
+        ctx.restore();
+
+        ctx.restore();
+      });
+
+      animFrameId = requestAnimationFrame(drawFrame);
+    }
+
+    function getNodeAt(x, y) {
+      for (let i = storyNodes.length - 1; i >= 0; i--) {
+        const n = storyNodes[i];
+        if (!isNodeVisible(n)) continue;
+        if (Math.hypot(x - n.x, y - n.y) <= n.radius + 12) return n;
+      }
+      return null;
+    }
+
+    function updateTooltip(node, x, y) {
+      const tip = document.getElementById("hover-tooltip");
+      if (!node || draggingNode) {
+        tip.style.opacity = "0";
+        return;
+      }
+      const meta = CATEGORY_META[node.category] || CATEGORY_META.ai;
+      const copy = node[lang] || node.zh;
+      document.getElementById("tooltip-cat").textContent = meta[lang];
+      document.getElementById("tooltip-cat").style.color = meta.badgeText;
+      document.getElementById("tooltip-title").textContent = copy.title;
+      document.getElementById("tooltip-hint").textContent = UI_TEXT[lang].hoverHint;
+
+      const left = Math.min(width - 280, Math.max(12, x + 18));
+      const top = Math.min(height - 110, Math.max(70, y - 16));
+      tip.style.left = left + "px";
+      tip.style.top = top + "px";
+      tip.style.opacity = "1";
+    }
+
+    function openDrawer(nodeId) {
+      const node = storyNodes.find(n => n.id === nodeId);
+      if (!node) return;
+      selectedNodeId = nodeId;
+      node.excite = 1.0;
+
+      const meta = CATEGORY_META[node.category] || CATEGORY_META.ai;
+      const copy = node[lang] || node.zh;
+      const badge = document.getElementById("drawer-badge");
+      badge.textContent = meta[lang];
+      badge.style.backgroundColor = meta.badgeBg;
+      badge.style.color = meta.badgeText;
+
+      document.getElementById("drawer-date").textContent = node.date || appData.date;
+      document.getElementById("drawer-title").textContent = copy.title;
+      document.getElementById("drawer-what").textContent = copy.what;
+      document.getElementById("drawer-why").textContent = copy.why;
+
+      const ideaBox = document.getElementById("idea-box");
+      if (copy.idea) {
+        ideaBox.classList.remove("hidden");
+        document.getElementById("drawer-idea").textContent = copy.idea;
+      } else {
+        ideaBox.classList.add("hidden");
+      }
+
+      const srcWrap = document.getElementById("drawer-sources");
+      srcWrap.innerHTML = "";
+      (node.sources || []).forEach(src => {
+        const a = document.createElement("a");
+        a.href = src.url;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.className = "inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-lg bg-slate-800/80 border border-slate-700 text-cyan-300 hover:border-cyan-400 hover:text-white transition";
+        a.textContent = src.label + " ↗";
+        srcWrap.appendChild(a);
+      });
+
+      const visibleNodes = storyNodes.filter(isNodeVisible);
+      const idx = visibleNodes.findIndex(n => n.id === nodeId);
+      document.getElementById("drawer-counter").textContent = `${idx + 1} / ${visibleNodes.length}`;
+
+      const drawer = document.getElementById("detail-drawer");
+      drawer.classList.remove("drawer-leave");
+      drawer.classList.add("drawer-enter");
+      drawer.setAttribute("aria-hidden", "false");
+    }
+
+    function closeDrawer() {
+      selectedNodeId = null;
+      const drawer = document.getElementById("detail-drawer");
+      drawer.classList.remove("drawer-enter");
+      drawer.classList.add("drawer-leave");
+      drawer.setAttribute("aria-hidden", "true");
+    }
+
+    function applyLanguage() {
+      const t = UI_TEXT[lang];
+      document.querySelectorAll('.filter-btn[data-filter="all"]').forEach(b => b.textContent = t.all);
+      document.querySelectorAll('.filter-btn[data-filter="ai"]').forEach(b => b.textContent = t.ai);
+      document.querySelectorAll('.filter-btn[data-filter="security"]').forEach(b => b.textContent = t.security);
+      document.querySelectorAll('.filter-btn[data-filter="world"]').forEach(b => b.textContent = t.world);
+      document.getElementById("pulse-btn").textContent = t.pulse;
+      document.getElementById("label-what").textContent = t.what;
+      document.getElementById("label-why").textContent = t.why;
+      document.getElementById("label-idea").textContent = t.idea;
+      document.getElementById("label-sources").textContent = t.sources;
+      document.getElementById("prev-node").textContent = t.prev;
+      document.getElementById("next-node").textContent = t.next;
+      document.getElementById("legend-ai").textContent = t.ai;
+      document.getElementById("legend-sec").textContent = t.security;
+      document.getElementById("legend-world").textContent = t.world;
+      document.getElementById("hint-bar").textContent = t.hintBar;
+      document.getElementById("reset-layout-btn").textContent = t.resetLayout;
+      document.getElementById("modal-title").textContent = t.modalTitle;
+      document.getElementById("modal-desc").textContent = t.modalDesc;
+      document.getElementById("upload-label").textContent = t.uploadLabel;
+      document.getElementById("download-json-btn").textContent = t.downloadJson;
+      document.getElementById("reset-default-btn").textContent = t.resetDefault;
+      document.getElementById("apply-json-btn").textContent = t.applyJson;
+      if (selectedNodeId) openDrawer(selectedNodeId);
+    }
+
+    function setFilter(filter) {
+      activeFilter = filter;
+      document.querySelectorAll(".filter-btn").forEach(btn => {
+        if (btn.dataset.filter === filter) btn.classList.add("pill-active");
+        else btn.classList.remove("pill-active");
+      });
+      if (selectedNodeId) {
+        const current = storyNodes.find(n => n.id === selectedNodeId);
+        if (!current || !isNodeVisible(current)) closeDrawer();
+        else openDrawer(selectedNodeId);
+      }
+      triggerCascade();
+    }
+
+    async function tryFetchLiveJson(showNotify = false) {
+      // Only fetch ./data.json when hosted over public HTTPS (e.g., GitHub Pages)
+      const isPublicHttps = window.location.protocol === "https:" &&
+        !/^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(window.location.hostname);
+      if (!isPublicHttps) {
+        if (showNotify) showToast(UI_TEXT[lang].toastRefreshed);
+        return;
+      }
+      try {
+        const resp = await fetch("./data.json?t=" + Date.now(), { cache: "no-store" });
+        if (!resp.ok) return;
+        const parsed = await resp.json();
+        if (parsed && Array.isArray(parsed.nodes) && parsed.nodes.length > 0) {
+          appData = parsed;
+          document.getElementById("brief-date-badge").textContent = appData.date || "Live";
+          initStoryNodes(false);
+          triggerCascade();
+          if (showNotify) showToast(UI_TEXT[lang].toastRefreshed);
+        }
+      } catch (e) {
+        if (showNotify) showToast(UI_TEXT[lang].toastRefreshed);
+      }
+    }
+
+    function startCountdownTimer() {
+      if (timerIntervalId) clearInterval(timerIntervalId);
+      timerIntervalId = setInterval(() => {
+        if (!autoRefreshEnabled) return;
+        countdownSeconds--;
+        if (countdownSeconds <= 0) {
+          countdownSeconds = (appData.refreshMinutes || 30) * 60;
+          tryFetchLiveJson(true);
+        }
+        const m = String(Math.floor(countdownSeconds / 60)).padStart(2, "0");
+        const s = String(countdownSeconds % 60).padStart(2, "0");
+        document.getElementById("refresh-label").textContent = `${m}:${s}`;
+      }, 1000);
+    }
+
+    // Pointer Events on Canvas
+    canvas.addEventListener("pointermove", (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      mouse.vx = x - mouse.x;
+      mouse.vy = y - mouse.y;
+      mouse.x = x;
+      mouse.y = y;
+      mouse.active = true;
+
+      // Spawn subtle spark trail
+      if (Math.hypot(mouse.vx, mouse.vy) > 2.5 && sparks.length < 70) {
+        sparks.push({
+          x,
+          y,
+          vx: (Math.random() - 0.5) * 1.1,
+          vy: (Math.random() - 0.5) * 1.1,
+          size: 1.5 + Math.random() * 2.2,
+          life: 1
+        });
+      }
+
+      if (draggingNode) {
+        if (Math.hypot(x - pointerDownPos.x, y - pointerDownPos.y) > 5) wasDragged = true;
+        draggingNode.x = Math.min(width - 40, Math.max(40, x + dragOffset.x));
+        draggingNode.y = Math.min(height - 60, Math.max(80, y + dragOffset.y));
+        canvas.style.cursor = "grabbing";
+        updateTooltip(null, x, y);
+        return;
+      }
+
+      const hit = getNodeAt(x, y);
+      hoveredNodeId = hit ? hit.id : null;
+      canvas.style.cursor = hit ? "pointer" : "default";
+      updateTooltip(hit, x, y);
+    });
+
+    canvas.addEventListener("pointerleave", () => {
+      mouse.active = false;
+      hoveredNodeId = null;
+      draggingNode = null;
+      updateTooltip(null, 0, 0);
+    });
+
+    canvas.addEventListener("pointerdown", (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      pointerDownPos = { x, y };
+      wasDragged = false;
+
+      const hit = getNodeAt(x, y);
+      if (hit) {
+        draggingNode = hit;
+        dragOffset = { x: hit.x - x, y: hit.y - y };
+      } else {
+        // Click shockwave on empty neural space
+        ripples.push({ x, y, r: 6, maxR: 220, alpha: 0.55, color: "#38bdf8" });
+        ambientNeurons.forEach(a => {
+          const d = Math.hypot(a.x - x, a.y - y);
+          if (d < 200) a.excite = Math.min(1, a.excite + (1 - d / 200));
+        });
+        storyNodes.forEach(n => {
+          if (Math.hypot(n.x - x, n.y - y) < 240) n.excite = 0.85;
+        });
+      }
+    });
+
+    canvas.addEventListener("pointerup", (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      if (draggingNode && !wasDragged) {
+        openDrawer(draggingNode.id);
+      }
+      draggingNode = null;
+      const hit = getNodeAt(x, y);
+      canvas.style.cursor = hit ? "pointer" : "default";
+    });
+
+    // UI Button Listeners
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => setFilter(btn.dataset.filter));
+    });
+
+    document.getElementById("lang-toggle").addEventListener("click", () => {
+      lang = lang === "zh" ? "en" : "zh";
+      try { localStorage.setItem("midnight_brief_lang", lang); } catch (e) {}
+      applyLanguage();
+    });
+
+    document.getElementById("pulse-btn").addEventListener("click", () => {
+      triggerCascade();
+      showToast(UI_TEXT[lang].toastPulse);
+    });
+
+    document.getElementById("refresh-btn").addEventListener("click", () => {
+      countdownSeconds = (appData.refreshMinutes || 30) * 60;
+      triggerCascade();
+      tryFetchLiveJson(true);
+    });
+
+    document.getElementById("reset-layout-btn").addEventListener("click", () => {
+      initStoryNodes(true);
+      triggerCascade();
+      showToast(UI_TEXT[lang].toastReset);
+    });
+
+    document.getElementById("close-drawer").addEventListener("click", closeDrawer);
+
+    document.getElementById("prev-node").addEventListener("click", () => {
+      const vis = storyNodes.filter(isNodeVisible);
+      if (!vis.length) return;
+      const idx = vis.findIndex(n => n.id === selectedNodeId);
+      const prev = vis[(idx - 1 + vis.length) % vis.length];
+      openDrawer(prev.id);
+    });
+
+    document.getElementById("next-node").addEventListener("click", () => {
+      const vis = storyNodes.filter(isNodeVisible);
+      if (!vis.length) return;
+      const idx = vis.findIndex(n => n.id === selectedNodeId);
+      const next = vis[(idx + 1) % vis.length];
+      openDrawer(next.id);
+    });
+
+    // JSON Modal Logic
+    const modal = document.getElementById("import-modal");
+    const textarea = document.getElementById("json-textarea");
+    const modalError = document.getElementById("modal-error");
+
+    document.getElementById("import-btn").addEventListener("click", () => {
+      modalError.textContent = "";
+      textarea.value = JSON.stringify(appData, null, 2);
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    });
+
+    document.getElementById("close-modal").addEventListener("click", () => {
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    });
+
+    document.getElementById("json-file-input").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        textarea.value = String(reader.result || "");
+        modalError.textContent = "";
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById("download-json-btn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(appData, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "data.json";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("reset-default-btn").addEventListener("click", () => {
+      appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+      textarea.value = JSON.stringify(appData, null, 2);
+      document.getElementById("brief-date-badge").textContent = appData.date;
+      initStoryNodes(true);
+      triggerCascade();
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      showToast(UI_TEXT[lang].toastReset);
+    });
+
+    document.getElementById("apply-json-btn").addEventListener("click", () => {
+      try {
+        const parsed = JSON.parse(textarea.value);
+        if (!parsed || !Array.isArray(parsed.nodes) || parsed.nodes.length === 0) {
+          throw new Error("JSON must contain a non-empty 'nodes' array.");
+        }
+        appData = parsed;
+        document.getElementById("brief-date-badge").textContent = appData.date || "Custom";
+        closeDrawer();
+        initStoryNodes(true);
+        triggerCascade();
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+        showToast(UI_TEXT[lang].toastApplied);
+      } catch (err) {
+        modalError.textContent = err.message || "Invalid JSON";
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        if (!modal.classList.contains("hidden")) {
+          modal.classList.add("hidden");
+          modal.classList.remove("flex");
+        } else if (selectedNodeId) {
+          closeDrawer();
+        }
+      }
+    });
+
+    window.addEventListener("resize", resizeCanvas);
+
+    window.onload = () => {
+      try {
+        const savedLang = localStorage.getItem("midnight_brief_lang");
+        if (savedLang === "en" || savedLang === "zh") lang = savedLang;
+      } catch (e) {}
+      document.getElementById("brief-date-badge").textContent = appData.date;
+      resizeCanvas();
+      applyLanguage();
+      triggerCascade();
+      tryFetchLiveJson(false);
+      startCountdownTimer();
+      if (animFrameId) cancelAnimationFrame(animFrameId);
+      animFrameId = requestAnimationFrame(drawFrame);
+    };
+  </script>
+</body>
+</html>
