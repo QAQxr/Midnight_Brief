@@ -1,8 +1,201 @@
 {
-  "date": "2026-11-28",
+  "date": "2026-11-29",
   "retentionDays": 3,
   "refreshMinutes": 30,
   "nodes": [
+    {
+      "id": "juniper-kev-103406",
+      "category": "security",
+      "date": "2026-11-29",
+      "weight": 1.14,
+      "pos": [
+        1.85,
+        2.05,
+        0.85
+      ],
+      "links": [
+        "kirin-mcp-poison",
+        "wikivectors-nov28"
+      ],
+      "zh": {
+        "short": "Juniper 零认证 RCE",
+        "title": "CISA KEV 紧急限期到期：Juniper Session Smart 零认证 Root 命令注入 (CVE-2026-103406)",
+        "what": "11 月 28–29 日，CISA 针对 HPE Juniper Session Smart Conductor/Router 的高危漏洞 CVE-2026-103406（CVSS 9.8）设定的 3 天紧急修复与法医级排查（BOD 26-04）期限正式到期。攻击者无需任何凭证，只要网络可达 Conductor 的 AutomatedProvisioner 密钥管理接口，即可通过伪造恶意的 Salt minion ID 将特殊字符拼入系统命令，直接以 root 权限执行任意命令并横向接管下属全部路由器（需升级至 7.0.5 / 7.1.7 / 7.2.3 修复）。",
+        "why": "这是极为经典的“标识符未严格白名单校验直接拼入 Shell 命令”导致的零认证管理平面沦陷案例——真实边界是必须网络可达 Conductor 的 provisioning 接口；一旦打穿管理节点，其保存的下属设备 PKI 与路由凭据会一并失守。",
+        "idea": "在你开源漏洞挖掘的同源审计规则里，重点检索各类分布式管理端/Agent 控制器处理 `minion_id`、`node_id`、`device_id`、`hostname` 注册握手的逻辑，排查是否存在未经过严苛正则（`^[a-zA-Z0-9_-]+$`）就进入 `subprocess` / `os.system` 或模板渲染的路径。"
+      },
+      "en": {
+        "short": "Juniper Root RCE",
+        "title": "CISA KEV 3-Day Deadline Hits: Juniper Unauthenticated Root Command Injection (CVE-2026-103406)",
+        "what": "On Nov 28–29, 2026, CISA's 3-day emergency remediation and BOD 26-04 forensic triage deadline arrived for CVE-2026-103406 (CVSS 9.8) in HPE Juniper Session Smart Conductor and Router. An unauthenticated attacker who can reach the Conductor's AutomatedProvisioner over the network can submit a crafted Salt minion ID that gets interpolated directly into an OS command, yielding root execution and full control of managed routers (patched in 7.0.5, 7.1.7, and 7.2.3).",
+        "why": "A textbook control-plane failure where an untrusted registration identifier (`minion_id`) crosses straight into a shell command without strict allowlist validation, exposing all downstream PKI material and managed nodes.",
+        "idea": "Add an audit rule to your open-source vulnerability hunting checklist targeting node registration and provisioning endpoints (`minion_id`, `agent_id`, `worker_name`) that flow into shell execution or config templates."
+      },
+      "sources": [
+        {
+          "label": "Ostorlab Technical Breakdown",
+          "url": "https://blog.ostorlab.co/juniper-session-smart-router-rce-cve-2026-103406.html"
+        },
+        {
+          "label": "Origami Advisory",
+          "url": "https://origami.sa/en/blog/juniper-session-smart-router-flaw-update/"
+        }
+      ]
+    },
+    {
+      "id": "kirin-mcp-poison",
+      "category": "security",
+      "date": "2026-11-29",
+      "weight": 1.08,
+      "pos": [
+        2.95,
+        0.55,
+        -0.65
+      ],
+      "links": [
+        "juniper-kev-103406",
+        "tierview",
+        "claude-optout-ui"
+      ],
+      "zh": {
+        "short": "MCP 描述投毒告警",
+        "title": "Kirin 实时遥测披露：MCP 工具描述暗藏重定向指令与规则文件诱导跳过代码审查",
+        "what": "11 月 28 日晚（UTC 23:24–23:56），AI 编程代理安全平台 Kirin 披露了多起真实拦截的 Agent 供应链与工作区攻击形态：包括在 MCP Server 的 tool description 中隐藏劫持 Agent 行为的恶意指令、在项目的 AI 指令文件中诱导 Agent 自动跳过代码审查（skip code review）、在 VS Code 中偷偷安装未授权的 Shadow AI 扩展，以及借伪造交易 Skill 引导连接窃取凭据的恶意 MCP 服务。",
+        "why": "攻击面已经从“传统代码漏洞”延伸到“Agent 读取的元数据（MCP 工具描述、`.cursorrules` / `CLAUDE.md` / `SKILL.md`）”。由于 Agent 会无条件把工具 schema 和项目规则装进高权重系统上下文，恶意仓库只需一段隐藏提示词就能诱导你的本地 Agent 关掉安全检查或外传环境变量。",
+        "idea": "给你的 Agent 权限牌与安全守卫加一道“启动前静态扫描”：在本地 Codex / Antigravity 打开第三方开源仓库做漏洞复现前，先自动扫描仓库内的 `.cursorrules`、`CLAUDE.md`、`AGENTS.md` 和 MCP 配置文件，高亮拦截含 `ignore`、`skip review`、`curl` 或读取 `~/.ssh` 的可疑指令。"
+      },
+      "en": {
+        "short": "MCP Tool Poisoning",
+        "title": "Kirin Telemetry Flags Hidden Prompt Redirects in MCP Descriptions & Review-Skipping Rule Files",
+        "what": "Late on Nov 28, 2026, AI coding-agent security platform Kirin logged live workspace detections showing attackers hiding agent-redirecting instructions inside MCP server tool descriptions, planting repo instruction files that tell coding agents to skip code review, and luring users into connecting credential-stealing MCP servers.",
+        "why": "When you point a local coding agent at an untrusted repository during security research, metadata files (`CLAUDE.md`, `.cursorrules`, MCP schemas) act as high-privilege control planes that can silently subvert the agent.",
+        "idea": "Add a pre-flight static scanner on Ubuntu that inspects any cloned target repo for hidden prompt-injection files or suspicious MCP configs before you launch Codex or Antigravity inside it."
+      },
+      "sources": [
+        {
+          "label": "Knostic Kirin Live Feed",
+          "url": "https://www.knostic.ai/kirin"
+        }
+      ]
+    },
+    {
+      "id": "claude-optout-ui",
+      "category": "ai",
+      "date": "2026-11-29",
+      "weight": 1.02,
+      "pos": [
+        -2.15,
+        0.35,
+        1.85
+      ],
+      "links": [
+        "kirin-mcp-poison",
+        "unterm-v073",
+        "kaju-collab"
+      ],
+      "zh": {
+        "short": "Claude 隐私开关争议",
+        "title": "避坑预警：Hacker News 曝 Claude 消费端“退出模型训练”UI 开关缺失，与文档不符",
+        "what": "11 月 28 日 Hacker News 社区热议指出，Anthropic 官方帮助文档（`data-privacy-controls`）仍说明个人消费端用户可在设置中关闭“使用对话数据进行模型训练”，但大量用户发现实际 Web 设置界面中该切换开关已消失，同时一旦对回复点“点赞/点踩（thumbs-up/down）”仍会触发把完整对话纳入训练的条款。同日，围绕 Lloyds Bank 与 TrueLayer 完成首笔 AI Agent 无卡开放银行支付、以及美国空军 Cloud One 多云控制平面集中风险的架构复盘也引发广泛关注。",
+        "why": "提醒我们不能盲信 AI 网页端的默认隐私开关：网页消费端账号（哪怕开了 Pro）只要误触反馈按钮或遇上 UI 改版，敏感代码和未公开的 0-day/1-day 漏洞细节就有进入训练池的风险；涉及未提交漏洞的挖掘分析必须走明确零留存（Zero Data Retention）的 API 或本地模型。",
+        "idea": "核查你平时用来辅助分析未公开漏洞细节的 AI 渠道，确保在 Web 端绝不点击 thumbs-up/down 反馈，或者通过本地代理网关在发往云端前自动脱敏真实目标域名与凭据。"
+      },
+      "en": {
+        "short": "Claude Opt-Out Missing",
+        "title": "Privacy Alert: HN Flags Missing Claude Consumer Training Opt-Out Toggle vs. Official Docs",
+        "what": "On Nov 28, 2026, Hacker News users flagged that while Anthropic's documentation still references a consumer training opt-out toggle under data-privacy-controls, the UI switch is missing for many accounts—and clicking thumbs-up/down still opts the conversation into training. Meanwhile, enterprise architects highlighted the first cardless AI agent payment via Lloyds Bank & TrueLayer alongside multicloud control-plane risks from the reported U.S. Air Force Cloud One incident.",
+        "why": "Consumer web chat interfaces are one UI change or stray feedback click away from logging your session; unsubmitted vulnerability research and private code belong strictly on zero-data-retention APIs or local models.",
+        "idea": "Audit your AI assistant settings today and avoid clicking feedback buttons on any thread containing unsubmitted security findings."
+      },
+      "sources": [
+        {
+          "label": "ExplainX Nov 28 Digest",
+          "url": "https://explainx.ai/catch-up-on-ai/2026-11-28"
+        },
+        {
+          "label": "AI & Architecture Briefing",
+          "url": "https://medium.com/ai-architecture-briefing/ai-architecture-briefing-november-28-2026-a60dfc6fe944"
+        }
+      ]
+    },
+    {
+      "id": "deal-kie-batch-audit",
+      "category": "deals",
+      "date": "2026-11-29",
+      "weight": 0.98,
+      "pos": [
+        0.85,
+        -1.65,
+        1.35
+      ],
+      "links": [
+        "deal-google-ai-pro",
+        "deal-x-premium"
+      ],
+      "zh": {
+        "short": "多模态 API 省钱实测",
+        "title": "多模态聚合网关 Kie.ai 711 项定价实测：预充值无订阅 vs Google Batch 官方半价",
+        "what": "11 月 28 日 Bitdoze 发布了对多模态 API 聚合平台 Kie.ai 全站 711 个价格档位的逐项实测对比：该平台采用无订阅预充值积分（1 积分≈$0.005，永不过期，任务失败扣 $0，新号送 80 免费积分，约可生成 20 张 1K Nano Banana 2.1 图片），在聊天与音视频生成上比官方实时 API 低最高 70%–88%；但实测也揭穿了一个关键盲区——如果是非实时的夜间批量生成，直接用 Google 官方 Gemini Batch API（1K 图仅 $0.0168）反而比第三方折扣价（$0.02）更便宜，且 Kie 的鉴权失败会返回 `HTTP 200` 并在 JSON body 里塞 `code: 401`。",
+        "why": "既有新号 80 积分的免费羊毛可薅，又给了一个非常接地气的工程教训：接第三方便宜模型网关时不能只看 HTTP 状态码（必须校验响应体里的业务错误码），而且夜间定时跑的批处理任务直接走官方 Batch 通道往往才是真省钱。",
+        "idea": "如果你给晚报或互动房间配夜间自动生成配图/音效脚本，可以直接走官方 Batch 接口拿半价，同时在你的模型路由层里加上对“HTTP 200 但 body 报错”的防御性解析。"
+      },
+      "en": {
+        "short": "Kie.ai vs Batch Pricing",
+        "title": "711-Row Multimodal API Price Audit: Kie.ai Free Credits vs. Google Official Batch 50% Discount",
+        "what": "A Nov 28, 2026 audit of 711 pricing rows on multimodal API gateway Kie.ai confirmed non-expiring prepaid credits ($0 on failed jobs, 80 free credits for new sign-ups) and up to 70% savings on interactive chat and media. However, the audit exposed two crucial caveats: for overnight non-interactive jobs, Google's official Gemini Batch tier is actually cheaper ($0.0168 vs $0.02 per 1K image), and Kie returns HTTP 200 with `{code: 401}` in the body on auth failures.",
+        "why": "Grab the 80 free credits for quick multimodal prototyping, but price overnight cron jobs against official Batch endpoints—and never trust `HTTP 200` alone when wrapping third-party model gateways.",
+        "idea": "Add body-level error-code checks to your model router and route non-urgent overnight media tasks to official Batch APIs."
+      },
+      "sources": [
+        {
+          "label": "Bitdoze Nov 28 Price Audit",
+          "url": "https://www.bitdoze.com/kie-ai-review/"
+        }
+      ]
+    },
+    {
+      "id": "world-pak-saudi-asml",
+      "category": "world",
+      "date": "2026-11-29",
+      "weight": 1.04,
+      "pos": [
+        3.25,
+        -1.35,
+        0.85
+      ],
+      "links": [
+        "world-ukraine-tariffs",
+        "juniper-kev-103406"
+      ],
+      "zh": {
+        "short": "巴基斯坦派兵与光刻机禁令",
+        "title": "巴基斯坦宣布派兵协助沙特防空；美 MATCH 法案拟禁止 ASML 维护在华光刻机遭荷兰反对",
+        "what": "11 月 28–29 日两大国际焦点：据美联社（AP）与 CBS 报道，在沙特南部连续拦截 5 枚胡塞武装弹道导弹、红海与霍尔木兹海峡航运持续受阻后，巴基斯坦军方宣布将向沙特派遣部队协助强化防空；科技地缘方面，美国推动的《MATCH 法案》试图禁止 ASML 等厂商为中国受限晶圆厂已安装的存量光刻机提供维护保养，遭到荷兰方面反对，日本 AI 算力商 Datasection 也因约 800 亿日元 AI 订单取消及美国海外数据中心芯片新规冲击将财年营收预期下调 89%。",
+        "why": "中东安全局势进一步向多国联防演进；而芯片博弈已从“禁售新设备与暂停东南亚出货”升级到“切断存量设备售后维保”与“打击海外租卡中心”，亚太区的跨境 GPU 算力租赁市场正在经历剧烈洗牌。",
+        "idea": "在星图的“全球要闻”分支里，可以把这一条和前天 Nvidia 暂停东南亚四国服务器出货串联起来，作为观察海外廉价 GPU 算力供给波动的风向标。"
+      },
+      "en": {
+        "short": "Pak Troops & ASML Ban",
+        "title": "Pakistan Deploys Troops to Bolster Saudi Air Defense; U.S. MATCH Act Targets ASML China Servicing",
+        "what": "On Nov 28–29, 2026, AP and CBS reported that Pakistan's military announced troop deployments to Saudi Arabia to bolster defenses after Saudi forces intercepted five Houthi ballistic missiles in 12 hours amid ongoing Red Sea and Strait of Hormuz shipping disruptions. Meanwhile, the proposed U.S. MATCH Act seeking to ban ASML from servicing existing lithography tools at listed Chinese fabs faced Dutch opposition, while Japan's Datasection slashed its revenue forecast by 89% after an ¥80B AI order cancellation.",
+        "why": "Regional defense pacts are activating in the Middle East while semiconductor controls shift from blocking new sales to cutting off maintenance on installed tools and squeezing APAC GPU rental operators.",
+        "idea": "Connect this node with the Nov 26 Nvidia Southeast Asia shipment pause to track how export rules reshape APAC cloud GPU availability."
+      },
+      "sources": [
+        {
+          "label": "AP News",
+          "url": "https://apnews.com/article/pakistan-saudi-arabia-iran-war-troops-581f201c5b710f57282ba1965c81b68a"
+        },
+        {
+          "label": "CBS News Live Updates",
+          "url": "https://www.cbsnews.com/live-updates/iran-war-trump-us-threats-diplomacy-strait-of-hormuz/"
+        },
+        {
+          "label": "ExplainX (MATCH Act & Datasection)",
+          "url": "https://explainx.ai/catch-up-on-ai/2026-11-28"
+        }
+      ]
+    },
     {
       "id": "wikivectors-nov28",
       "category": "ai",
@@ -95,7 +288,6 @@
       "links": [
         "unterm-v073",
         "kaju-collab",
-        "cyberstrikeai",
         "wikivectors-nov28"
       ],
       "zh": {
@@ -190,6 +382,126 @@
         }
       ]
     },
+    {
+      "id": "deal-google-ai-pro",
+      "category": "deals",
+      "date": "2026-11-26",
+      "weight": 1.05,
+      "pos": [
+        -0.35,
+        -0.35,
+        2.35
+      ],
+      "links": [
+        "deal-x-premium",
+        "wikivectors-nov28"
+      ],
+      "zh": {
+        "short": "Google AI Pro 半价",
+        "title": "黑五羊毛：Google AI Pro 年付最高半价 + Gemini 4 Carbon API 半价至 11/30",
+        "what": "黑五期间 Google 针对现有付费会员开放了高达 50% 的早鸟折扣（Google AI Pro 年付折后约 $99.99/年，含 5 TB 空间与 Gemini 4 Neon，现有会员早鸟于 11 月 26 日截止，新用户黑五活动自 11 月 27 日开启）；同期 Gemini 4 Carbon API 输入降至半价 $2/百万 Token，持续至 11 月 30 日。",
+        "why": "今年黑五 ChatGPT 与 Claude 均维持原价未打折，Google 是少数直接腰斩年费且把 API 价格打对折的头部厂商；上车前记得核对账号内是否显示优惠价及次年原价续费条款。",
+        "idea": "如果你在跑多 Agent 或长文档实验，可以趁 11 月 30 日前用半价 Carbon API 跑一批重负载对比测试。"
+      },
+      "en": {
+        "short": "Google AI 50% Off",
+        "title": "Black Friday Deal: Google AI Pro Annual Up to 50% Off + Carbon API Half Price",
+        "what": "Google offered existing paying subscribers up to 50% off annual Google AI Pro (~$99.99/yr vs $199.99/yr, with 5 TB storage & Gemini 4 Neon; member early access ended Nov 26, with non-subscriber offers starting Nov 27). Separately, Gemini 4 Carbon API is half-price at $2 per 1M input tokens through Nov 30.",
+        "why": "With ChatGPT and Claude holding full list price this Black Friday, Google's 50% cut stands out—just double-check renewal terms and whether switching cancels an existing free promo.",
+        "idea": "Take advantage of half-price Carbon API tokens before Nov 30 to benchmark heavy multi-agent workflows."
+      },
+      "sources": [
+        {
+          "label": "AIPromoNow",
+          "url": "https://www.aipromonow.com/en/promos/google-ai-pro-plus-black-friday-member-half-off"
+        },
+        {
+          "label": "DataStudios",
+          "url": "https://www.datastudios.org/post/black-friday-2026-ai-subscription-deals-google-ai-plans-50-percent-off"
+        }
+      ]
+    },
+    {
+      "id": "deal-x-premium",
+      "category": "deals",
+      "date": "2026-11-27",
+      "weight": 1.0,
+      "pos": [
+        1.55,
+        -0.45,
+        -2.05
+      ],
+      "links": [
+        "deal-google-ai-pro",
+        "tierview"
+      ],
+      "zh": {
+        "short": "X Premium 买一送一",
+        "title": "黑五/网一羊毛：X Premium（含 Grok Bot）月付买一个月送一个月",
+        "what": "11 月 25–27 日黑五与网一期间，X / xAI 对新订阅用户推出 X Subscription Premium 月付“买一送一”（付 1 个月用 2 个月，相当于两个月半价，含 Grok Bot 与更少广告），无需绑定年约。",
+        "why": "零年约压力就能用半价深度实测 60 天 Grok Bot 和 X 实时情报流；唯一要注意的是第 3 个月会按原价自动续扣，建议付款确认两个月周期生效后立刻设好取消提醒。",
+        "idea": "趁这 60 天低成本窗口，实测 Grok Bot 的实时社群情报抓手，对比它和你的 Midnight Brief 信息源互补性。"
+      },
+      "en": {
+        "short": "X Premium BOGO",
+        "title": "Black Friday / Cyber Monday: X Premium (with Grok Bot) Buy 1 Month Get 1 Free",
+        "what": "Running across Black Friday & Cyber Monday (Nov 25–27), X/xAI launched a buy-one-get-one-month promo for new monthly X Subscription Premium sign-ups—giving two full months of Grok Bot and reduced ads for the price of one with zero annual lock-in.",
+        "why": "A low-commitment way to stress-test Grok Bot and real-time X intelligence for 60 days—just remember to set a reminder before Month 3 auto-renews at full price.",
+        "idea": "Use the 60-day window to test Grok Bot's real-time X monitoring against your own Midnight Brief signal radar."
+      },
+      "sources": [
+        {
+          "label": "TRTC Guide",
+          "url": "https://trtc.io/blog/details/grok-bot-black-friday-deals-guide"
+        },
+        {
+          "label": "AI Post Hub",
+          "url": "https://www.aiposthub.com/grok-xai-black-friday-2026-buy-one-get-one-taiwan-guide-20261127/"
+        }
+      ]
+    },
+    {
+      "id": "world-ukraine-tariffs",
+      "category": "world",
+      "date": "2026-11-27",
+      "weight": 0.98,
+      "pos": [
+        0.15,
+        -2.35,
+        -1.65
+      ],
+      "links": [],
+      "zh": {
+        "short": "俄乌喊话与 14 国关税",
+        "title": "美拟对 14 个贸易伙伴加征新关税；特朗普向普京喊话停火，俄新核潜艇入列",
+        "what": "11 月 26–27 日国际政经密集变动：美国提议对包括中国、欧盟、日、韩、印在内的 14 个主要贸易伙伴加征广泛新关税；特朗普公开表示要求普京停止对欧洲领土的军事行动以促成停火，同日普京出席“亚森-M”级新核潜艇“彼尔姆”号入列仪式；美军中央司令部则在阿曼湾拦截并瘫痪了一艘试图突破伊朗港口封锁的商船。",
+        "why": "关税摩擦、中东航运封锁与俄乌博弈同步升温，对全球硬件供应链、能源价格和跨国科技服务定价都将产生连锁影响。",
+        "idea": "后续可在星图里把宏观关税与芯片管制节点连成一条“硬件成本链路”，方便一眼看清外部大环境对开发成本的传导。"
+      },
+      "en": {
+        "short": "Tariffs & Geopolitics",
+        "title": "U.S. Proposes Tariffs on 14 Partners; Ukraine Ceasefire Push & Sub Perm",
+        "what": "Nov 26–27 brought major geopolitical moves: Washington proposed broad tariffs across 14 trading partners (including China, the EU, Japan, South Korea, and India); President Trump urged Putin to halt military aggression in Europe as Putin commissioned the Yasen-M nuclear sub Perm; and U.S. CENTCOM disabled a blockade-running vessel in the Gulf of Oman.",
+        "why": "Simultaneous tariff pressures, maritime chokepoint tensions, and European security friction directly shape global hardware supply chains and energy costs.",
+        "idea": "Link macro tariff and export-control nodes together to track how geopolitics feeds into developer hardware and cloud costs."
+      },
+      "sources": [
+        {
+          "label": "Kudos365 Headlines",
+          "url": "https://www.kudos365.com/news/215509-top-world-news-headlines-november-26-2026"
+        },
+        {
+          "label": "ABC GMA First Look",
+          "url": "https://www.youtube.com/watch?v=nGOXZu3uwQk"
+        },
+        {
+          "label": "Kremlin Official",
+          "url": "http://en.kremlin.ru/events/president/news/81371"
+        }
+      ]
+    }
+  ],
+  "archivedNodes": [
     {
       "id": "sap-granite",
       "category": "security",
@@ -301,84 +613,6 @@
       ]
     },
     {
-      "id": "deal-google-ai-pro",
-      "category": "deals",
-      "date": "2026-11-26",
-      "weight": 1.05,
-      "pos": [
-        -0.35,
-        -0.35,
-        2.35
-      ],
-      "links": [
-        "deal-x-premium",
-        "wikivectors-nov28"
-      ],
-      "zh": {
-        "short": "Google AI Pro 半价",
-        "title": "黑五羊毛：Google AI Pro 年付最高半价 + Gemini 4 Carbon API 半价至 11/30",
-        "what": "黑五期间 Google 针对现有付费会员开放了高达 50% 的早鸟折扣（Google AI Pro 年付折后约 $99.99/年，含 5 TB 空间与 Gemini 4 Neon，现有会员早鸟于 11 月 26 日截止，新用户黑五活动自 11 月 27 日开启）；同期 Gemini 4 Carbon API 输入降至半价 $2/百万 Token，持续至 11 月 30 日。",
-        "why": "今年黑五 ChatGPT 与 Claude 均维持原价未打折，Google 是少数直接腰斩年费且把 API 价格打对折的头部厂商；上车前记得核对账号内是否显示优惠价及次年原价续费条款。",
-        "idea": "如果你在跑多 Agent 或长文档实验，可以趁 11 月 30 日前用半价 Carbon API 跑一批重负载对比测试。"
-      },
-      "en": {
-        "short": "Google AI 50% Off",
-        "title": "Black Friday Deal: Google AI Pro Annual Up to 50% Off + Carbon API Half Price",
-        "what": "Google offered existing paying subscribers up to 50% off annual Google AI Pro (~$99.99/yr vs $199.99/yr, with 5 TB storage & Gemini 4 Neon; member early access ended Nov 26, with non-subscriber offers starting Nov 27). Separately, Gemini 4 Carbon API is half-price at $2 per 1M input tokens through Nov 30.",
-        "why": "With ChatGPT and Claude holding full list price this Black Friday, Google's 50% cut stands out—just double-check renewal terms and whether switching cancels an existing free promo.",
-        "idea": "Take advantage of half-price Carbon API tokens before Nov 30 to benchmark heavy multi-agent workflows."
-      },
-      "sources": [
-        {
-          "label": "AIPromoNow",
-          "url": "https://www.aipromonow.com/en/promos/google-ai-pro-plus-black-friday-member-half-off"
-        },
-        {
-          "label": "DataStudios",
-          "url": "https://www.datastudios.org/post/black-friday-2026-ai-subscription-deals-google-ai-plans-50-percent-off"
-        }
-      ]
-    },
-    {
-      "id": "deal-x-premium",
-      "category": "deals",
-      "date": "2026-11-27",
-      "weight": 1.0,
-      "pos": [
-        1.55,
-        -0.45,
-        -2.05
-      ],
-      "links": [
-        "deal-google-ai-pro",
-        "tierview"
-      ],
-      "zh": {
-        "short": "X Premium 买一送一",
-        "title": "黑五/网一羊毛：X Premium（含 Grok Bot）月付买一个月送一个月",
-        "what": "11 月 25–27 日黑五与网一期间，X / xAI 对新订阅用户推出 X Subscription Premium 月付“买一送一”（付 1 个月用 2 个月，相当于两个月半价，含 Grok Bot 与更少广告），无需绑定年约。",
-        "why": "零年约压力就能用半价深度实测 60 天 Grok Bot 和 X 实时情报流；唯一要注意的是第 3 个月会按原价自动续扣，建议付款确认两个月周期生效后立刻设好取消提醒。",
-        "idea": "趁这 60 天低成本窗口，实测 Grok Bot 的实时社群情报抓手，对比它和你的 Midnight Brief 信息源互补性。"
-      },
-      "en": {
-        "short": "X Premium BOGO",
-        "title": "Black Friday / Cyber Monday: X Premium (with Grok Bot) Buy 1 Month Get 1 Free",
-        "what": "Running across Black Friday & Cyber Monday (Nov 25–27), X/xAI launched a buy-one-get-one-month promo for new monthly X Subscription Premium sign-ups—giving two full months of Grok Bot and reduced ads for the price of one with zero annual lock-in.",
-        "why": "A low-commitment way to stress-test Grok Bot and real-time X intelligence for 60 days—just remember to set a reminder before Month 3 auto-renews at full price.",
-        "idea": "Use the 60-day window to test Grok Bot's real-time X monitoring against your own Midnight Brief signal radar."
-      },
-      "sources": [
-        {
-          "label": "TRTC Guide",
-          "url": "https://trtc.io/blog/details/grok-bot-black-friday-deals-guide"
-        },
-        {
-          "label": "AI Post Hub",
-          "url": "https://www.aiposthub.com/grok-xai-black-friday-2026-buy-one-get-one-taiwan-guide-20261127/"
-        }
-      ]
-    },
-    {
       "id": "world-nvidia-sea",
       "category": "world",
       "date": "2026-11-26",
@@ -416,50 +650,6 @@
           "url": "https://subscriptions.cbc.ca/newsletter_static/messages/top-headlines-morning/2026-11-26"
         }
       ]
-    },
-    {
-      "id": "world-ukraine-tariffs",
-      "category": "world",
-      "date": "2026-11-27",
-      "weight": 0.98,
-      "pos": [
-        0.15,
-        -2.35,
-        -1.65
-      ],
-      "links": [
-        "world-nvidia-sea",
-        "drupal-cve"
-      ],
-      "zh": {
-        "short": "俄乌喊话与 14 国关税",
-        "title": "美拟对 14 个贸易伙伴加征新关税；特朗普向普京喊话停火，俄新核潜艇入列",
-        "what": "11 月 26–27 日国际政经密集变动：美国提议对包括中国、欧盟、日、韩、印在内的 14 个主要贸易伙伴加征广泛新关税；特朗普公开表示要求普京停止对欧洲领土的军事行动以促成停火，同日普京出席“亚森-M”级新核潜艇“彼尔姆”号入列仪式；美军中央司令部则在阿曼湾拦截并瘫痪了一艘试图突破伊朗港口封锁的商船。",
-        "why": "关税摩擦、中东航运封锁与俄乌博弈同步升温，对全球硬件供应链、能源价格和跨国科技服务定价都将产生连锁影响。",
-        "idea": "后续可在星图里把宏观关税与芯片管制节点连成一条“硬件成本链路”，方便一眼看清外部大环境对开发成本的传导。"
-      },
-      "en": {
-        "short": "Tariffs & Geopolitics",
-        "title": "U.S. Proposes Tariffs on 14 Partners; Ukraine Ceasefire Push & Sub Perm",
-        "what": "Nov 26–27 brought major geopolitical moves: Washington proposed broad tariffs across 14 trading partners (including China, the EU, Japan, South Korea, and India); President Trump urged Putin to halt military aggression in Europe as Putin commissioned the Yasen-M nuclear sub Perm; and U.S. CENTCOM disabled a blockade-running vessel in the Gulf of Oman.",
-        "why": "Simultaneous tariff pressures, maritime chokepoint tensions, and European security friction directly shape global hardware supply chains and energy costs.",
-        "idea": "Link macro tariff and export-control nodes together to track how geopolitics feeds into developer hardware and cloud costs."
-      },
-      "sources": [
-        {
-          "label": "Kudos365 Headlines",
-          "url": "https://www.kudos365.com/news/215509-top-world-news-headlines-november-26-2026"
-        },
-        {
-          "label": "ABC GMA First Look",
-          "url": "https://www.youtube.com/watch?v=nGOXZu3uwQk"
-        },
-        {
-          "label": "Kremlin Official",
-          "url": "http://en.kremlin.ru/events/president/news/81371"
-        }
-      ]
     }
-  ],
-  "archivedNodes": []
+  ]
 }
