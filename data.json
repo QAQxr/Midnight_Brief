@@ -1,30 +1,75 @@
 {
   "date": "2026-11-28",
+  "retentionDays": 3,
   "refreshMinutes": 30,
   "nodes": [
+    {
+      "id": "wikivectors-nov28",
+      "category": "ai",
+      "date": "2026-11-28",
+      "weight": 1.0,
+      "pos": [
+        -1.2,
+        2.25,
+        1.35
+      ],
+      "links": [
+        "tierview",
+        "unterm-v073"
+      ],
+      "zh": {
+        "short": "WikiVectors 降本",
+        "title": "WikiVectors 亮相 Show HN：聚焦降低大模型推理与检索成本",
+        "what": "11 月 28 日，WikiVectors 在 Hacker News（Show HN）公开发布，主打在不牺牲效果的前提下帮开发者压缩 LLM 调用与检索成本；同日社区还冒出自动暂停空闲 Claude Code 会话的 Mac 内存监控小工具。",
+        "why": "社区最新一波开发者工具正从“拼模型能力”全面转向“省 Token、省内存、控并发成本”的工程细化阶段，和你正在做的 TokenWatch 方向高度重合。",
+        "idea": "给你的 TokenWatch 增加“空闲会话自动休眠提醒”与单次任务成本估算，顺便对比不同检索策略的 Token 消耗。"
+      },
+      "en": {
+        "short": "WikiVectors",
+        "title": "WikiVectors Debuts on Show HN to Cut LLM Costs Without Quality Loss",
+        "what": "Launched on Nov 28, 2026 via Show HN, WikiVectors targets lowering LLM inference and retrieval costs; the same day also saw a new Mac menu-bar memory monitor that automatically pauses idle Claude Code sessions.",
+        "why": "Indie dev tooling is rapidly shifting from raw capability hype to pragmatic cost, token, and memory discipline—right in line with your TokenWatch roadmap.",
+        "idea": "Add an idle-session detector and per-task token cost tracker to TokenWatch on Ubuntu so runaway agent sessions never silently burn budget."
+      },
+      "sources": [
+        {
+          "label": "Emergent (WikiVectors)",
+          "url": "https://emergent.sh/news/wikivectors-launches-reduce-llm-costs-without"
+        },
+        {
+          "label": "Emergent (Nov 28 Feed)",
+          "url": "https://emergent.sh/news/us-retailers-face-calls-ai-guardrails"
+        }
+      ]
+    },
     {
       "id": "unterm-v073",
       "category": "ai",
       "date": "2026-11-27",
-      "nx": 0.28,
-      "ny": 0.32,
+      "weight": 1.1,
+      "pos": [
+        -3.4,
+        1.35,
+        0.55
+      ],
       "links": [
         "tierview",
-        "kaju-collab"
+        "kaju-collab",
+        "wikivectors-nov28"
       ],
       "zh": {
         "short": "Unterm v0.73",
         "title": "Unterm v0.73 发布：专为 Claude Code / Codex 打造的纯 Rust GPU 终端",
-        "what": "11 月 27 日开源亮相的 Unterm v0.73 抛弃了 Electron，基于纯 Rust + wgpu 打造，专门解决多 AI 编程代理（Claude Code、Codex CLI、Antigravity）并发运行的 8 大痛点：低于 2ms 输入延迟、原生 Git Worktree 并行竞技场（一键拉起 2–3 个 Agent 在独立 worktree 比拼并合并胜出代码）、实时 Agent 驾驶舱与手机扫码 [Y/N] 审批。",
-        "why": "传统终端（iTerm2、Windows Terminal 等）是为单条命令设计的，同时跑多个 AI 编程 Agent 时容易出现文件互踩、切标签找确认提示、上下文爆仓等问题；Unterm 直接把多 Agent 协作做成终端原生能力。",
-        "idea": "用它的 Worktree 多 Agent 竞技场思路，给自己的小项目同时派两个不同模型分别写一套 UI 动画方案，对比实时 diff 后一键挑出最酷炫的版本。"
+        "what": "11 月 27 日开源亮相的 Unterm v0.73 抛弃 Electron，基于纯 Rust + wgpu 打造，直击多 AI 编程代理并发运行的 8 大痛点：<2ms 输入延迟、原生 Git Worktree 并行竞技场（一键拉起 2–3 个 Agent 在独立 worktree 比拼并合并胜出代码）、实时 Agent 驾驶舱与手机扫码 [Y/N] 审批。",
+        "why": "传统终端为单条命令设计，同时跑多个 AI 编程 Agent 容易文件互踩、找不到审批弹窗；Unterm 把多 Agent 编排直接下沉到了终端内核层。",
+        "idea": "用它的 Worktree 多 Agent 竞技场思路，在 Ubuntu 上同时派两个模型给你的互动房间或桌宠写动画方案，对比实时 diff 后一键合并。"
       },
       "en": {
         "short": "Unterm v0.73",
         "title": "Unterm v0.73 Ships: Pure-Rust GPU Terminal Built for Claude Code & Codex",
-        "what": "Debuting on Nov 27, 2026, Unterm v0.73 ditches Electron for pure Rust + wgpu and tackles 8 real pain points of running AI coding CLIs (Claude Code, Codex, Antigravity) all day: sub-2ms input latency, a native Git Worktree Fleet Arena to race 2–3 agents side-by-side without clobbering files, and cross-pane/mobile QR [Y/N] approvals.",
-        "why": "Legacy terminals were built for one command at a time. When you run multiple coding agents simultaneously, tab-hunting for approval prompts and broken TUI redraws kill momentum—Unterm makes multi-agent orchestration native to the terminal.",
-        "idea": "Use the isolated worktree arena pattern on your next side project: pit two coding agents against each other to build competing UI animations, diff the results live, and squash-merge the winner."
+        "what": "Debuting Nov 27, 2026, Unterm v0.73 ditches Electron for pure Rust + wgpu and solves 8 pain points of running AI coding CLIs all day: sub-2ms input latency, native Git Worktree Fleet Arena to race 2–3 agents without clobbering files, and cross-pane/mobile QR [Y/N] approvals.",
+        "why": "Legacy terminals choke when you juggle multiple coding agents at once—Unterm makes multi-agent orchestration native to the terminal itself.",
+        "idea": "Use the isolated worktree arena pattern on Ubuntu to pit two agents against each other on competing UI animations for your interactive room."
       },
       "sources": [
         {
@@ -41,26 +86,31 @@
       "id": "tierview",
       "category": "ai",
       "date": "2026-11-27",
-      "nx": 0.49,
-      "ny": 0.26,
+      "weight": 1.04,
+      "pos": [
+        -0.3,
+        1.8,
+        -1.45
+      ],
       "links": [
         "unterm-v073",
         "kaju-collab",
-        "cyberstrikeai"
+        "cyberstrikeai",
+        "wikivectors-nov28"
       ],
       "zh": {
         "short": "Tierview 路由审查",
         "title": "Tierview 开源：按代码变更块粒度路由 AI 审查，成本直降 60%–80%",
-        "what": "11 月 27 日正式开源的 Tierview 不再把整份 Pull Request 全部丢给昂贵的旗舰模型，而是按 Git 单个 diff hunk（代码变更块）评估复杂度：格式、注释、变量重命名走便宜轻量模型，架构与安全敏感逻辑才路由给 Claude 等旗舰模型。",
-        "why": "在不牺牲核心审查质量的前提下，能把 AI 代码审查成本降低 60%–80%，支持按路径把鉴权与核心安全目录强制锁定走旗舰模型，并无缝接入 CLI、GitHub Actions 和 GitLab CI。",
-        "idea": "借用“按复杂度分级路由”的思路做一个本地编程搭子或桌面宠物：平时闲聊和格式提醒走超便宜的小模型，一旦检测到你打开鉴权、SQL 或加密文件，宠物自动切换旗舰模型进入“安全审计模式”。"
+        "what": "11 月 27 日正式开源的 Tierview 按 Git 单个 diff hunk（代码变更块）评估复杂度：格式、注释、变量重命名走便宜轻量模型，架构与安全敏感逻辑才路由给 Claude 等旗舰模型。",
+        "why": "在不牺牲核心审查质量的前提下把 AI 审查费用降 60%–80%，支持按路径把鉴权与核心安全目录强制锁定走旗舰模型，可无缝接入 GitHub Actions / GitLab CI。",
+        "idea": "把“按复杂度分级路由”接进你的本地模型路由与桌宠事件系统：简单事件走本地规则，遇到鉴权/SQL/加密代码再升级云端旗舰模型。"
       },
       "en": {
         "short": "Tierview Router",
         "title": "Tierview Goes Open Source: Hunk-Level AI Code Review Cuts Costs 60–80%",
-        "what": "Officially released on Nov 27, 2026, Tierview evaluates every Git diff hunk independently—sending routine formatting tweaks and variable renames to cheap models while reserving frontier models like Claude for intricate logic and security-sensitive code.",
-        "why": "It trims AI code-review costs by 60% to 80% without watering down quality where it matters, lets you pin security-critical directories to top-tier models, and plugs straight into GitHub Actions, GitLab CI, and local CLIs.",
-        "idea": "Borrow this complexity-routing pattern for a local coding companion or desktop pet: use a cheap local model for banter, then snap into a frontier-backed 'Security Audit Mode' whenever you touch auth, SQL, or crypto code."
+        "what": "Released Nov 27, 2026, Tierview scores every Git diff hunk independently—routing formatting tweaks and renames to budget models while reserving frontier models like Claude for complex or security-sensitive logic.",
+        "why": "Cuts AI code-review spend by 60–80% without sacrificing depth where it counts, with path overrides to pin security-critical modules to top-tier models.",
+        "idea": "Wire this complexity-routing pattern into your local model router and desktop pet so routine events stay local while security-sensitive edits escalate."
       },
       "sources": [
         {
@@ -70,29 +120,68 @@
       ]
     },
     {
+      "id": "opengame-mcp",
+      "category": "ai",
+      "date": "2026-11-27",
+      "weight": 1.02,
+      "pos": [
+        -3.15,
+        -1.55,
+        0.95
+      ],
+      "links": [
+        "unterm-v073",
+        "kaju-collab"
+      ],
+      "zh": {
+        "short": "OpenGame 创意工坊",
+        "title": "OpenGame 两天破 1,680 星：用 12 个 MCP 工具把编程 Agent 变成游戏工坊",
+        "what": "11 月 25–27 日爆火的 Apache-2.0 开源项目 OpenGame 为 Claude Code、Codex、Gemini CLI 等 22 种编程代理提供 25 套可改写游戏模板、12 个本地 MCP 工具和 50-tick 冒烟验证闭环。客观提醒：它本身不带免费模型，且 SWE-Game 基准显示强模型在复杂 Godot 项目上得分仍低于 60。",
+        "why": "把创意网页/小游戏开发拆成可读可 diff 的纯源码布局 + 自动验证闭环，非常适合周末拿来做交互原型与 2D/3D 虚拟房间。",
+        "idea": "直接借用它的“模板 + 50-tick 自动冒烟校验”结构，给你的小白互动房间搭一套快速迭代脚手架。"
+      },
+      "en": {
+        "short": "OpenGame MCP",
+        "title": "OpenGame Hits 1,680+ Stars in 48h: 25 Templates & 12 MCP Tools for Agent Game Dev",
+        "what": "Trending Nov 26–27, Apache-2.0 project OpenGame turns Claude Code, Codex, and Gemini CLI into an inspectable game studio with 25 remixable templates, 12 local MCP tools, and a 50-tick smoke-test loop. Caveat: you still pay for your own model/media keys, and SWE-Game shows even strong models score under 60 on complex Godot tasks.",
+        "why": "Structuring creative web toys as clean diffable files plus automated smoke checks makes rapid 2D/3D prototyping way more reliable.",
+        "idea": "Borrow its template + automated smoke-test loop to iterate on your interactive virtual room and desktop pet animations."
+      },
+      "sources": [
+        {
+          "label": "ExplainX Hands-On",
+          "url": "https://explainx.ai/blog/opengame-nexu-io-game-agent-25-templates-22-coding-agents-mcp-1681-stars-2026"
+        }
+      ]
+    },
+    {
       "id": "kaju-collab",
       "category": "ai",
       "date": "2026-11-27",
-      "nx": 0.25,
-      "ny": 0.62,
+      "weight": 0.94,
+      "pos": [
+        -1.85,
+        -0.55,
+        -1.65
+      ],
       "links": [
         "unterm-v073",
         "tierview",
-        "drupal-cve"
+        "opengame-mcp"
       ],
       "zh": {
-        "short": "Kaju 协作批注",
-        "title": "Kaju 开源发布：把 Claude Code 会话变成可批注、可协作的“代码剧场”",
-        "what": "11 月 26–27 日发布的开源工具 Kaju，专门用于对 Claude Code 的开发会话进行行内批注、评论与团队协作，让原本只留在个人终端里的 AI 编程对话变成可复盘、可共享的工程记录。",
-        "why": "当越来越多代码由 AI 代理多轮迭代生成，只看最终 Git Diff 往往看不出“为什么当初这么设计”；把 Agent 会话本身变成可评论的文档，正在成为 AI 时代代码评审的新习惯。",
-        "idea": "结合你的学习记录需求，把每次用 AI 调试 Web 安全靶场或写创意小项目的完整会话自动导出并高亮关键踩坑点，沉淀成带批注的交互式学习卡片。"
+        "short": "Kaju 会话批注",
+        "title": "Kaju 开源发布：把 Claude Code 会话变成可批注、可协作的工程记录",
+        "what": "11 月 26–27 日发布的开源工具 Kaju，专门用于对 Claude Code 的开发会话进行行内批注、评论与团队协作，让终端里的 AI 编程对话变成可复盘的工程文档。",
+        "why": "多轮 Agent 迭代生成的代码只看最终 Git Diff 往往看不出决策上下文；把会话本身变成可批注文档，正成为 AI 编程审查的新层级。",
+        "idea": "结合你的 Obsidian 知识库，把每次 Web 安全靶场或 Agent 调试会话沉淀成带批注的复盘卡片。"
       },
       "en": {
         "short": "Kaju Collab",
         "title": "Kaju Launches Open-Source Annotation & Collaboration for Claude Code Sessions",
-        "what": "Released Nov 26–27, 2026, Kaju is an open-source tool that lets teams annotate, comment on, and collaborate directly inside Claude Code sessions—turning ephemeral terminal transcripts into reviewable engineering artifacts.",
-        "why": "When AI agents iterate through dozens of steps to produce code, a raw Git diff hides the reasoning behind key decisions. Annotating the agent session itself is quickly becoming the new code-review layer.",
-        "idea": "Turn your own AI coding or web-security lab sessions into annotated, shareable study cards that highlight every dead end, breakthrough, and final fix."
+        "what": "Released Nov 26–27, 2026, Kaju lets developers annotate, comment on, and collaborate directly inside Claude Code sessions—turning fleeting terminal logs into reviewable engineering artifacts.",
+        "why": "Raw Git diffs hide why an agent chose a design across 20 turns; annotating the session transcript itself is becoming the new review layer.",
+        "idea": "Pair this pattern with your Obsidian vault to archive annotated breakthroughs from your web-security labs."
       },
       "sources": [
         {
@@ -102,28 +191,107 @@
       ]
     },
     {
+      "id": "sap-granite",
+      "category": "security",
+      "date": "2026-11-26",
+      "weight": 1.06,
+      "pos": [
+        1.85,
+        2.05,
+        0.85
+      ],
+      "links": [
+        "cyberstrikeai",
+        "tierview"
+      ],
+      "zh": {
+        "short": "SAP 凭证失窃",
+        "title": "SAP 曝出“Project Granite”GitHub Token 失窃事件，疑似涉 Agentic AI",
+        "what": "11 月 26 日多家媒体援引内部消息披露，攻击者获取了 SAP 员工的 GitHub 认证 Token，可能用于访问、复制甚至篡改源码；内部将事件代号定为 Project Granite，并有消息怀疑攻击中动用了 Agentic AI（SAP 尚未官方证实全部细节）。",
+        "why": "再次印证“开发者 Token 与代码仓库凭证”是企业供应链最高价值目标；一旦结合自动化 Agent，凭证被盗后的横向探测与源码窃取速度会大幅压缩。",
+        "idea": "给你的 Agent 安全守卫补一条离线静态扫描规则：禁止任何本地 Agent 会话读取或输出 `~/.git-credentials` 与 GitHub PAT。"
+      },
+      "en": {
+        "short": "SAP Token Leak",
+        "title": "SAP 'Project Granite' Incident: Stolen GitHub Tokens & Suspected Agentic AI",
+        "what": "Reported Nov 26, 2026, attackers allegedly obtained SAP employee GitHub authentication tokens capable of accessing, copying, or altering source code. Tracked internally as 'Project Granite,' sources suggested possible agentic AI use—though SAP has not officially confirmed the details.",
+        "why": "Developer tokens remain crown-jewel supply-chain targets, and pairing stolen tokens with agentic automation dramatically shrinks defender response time.",
+        "idea": "Harden your Agent Security Guard with strict deny-rules blocking any local agent from reading git credentials or GitHub PATs."
+      },
+      "sources": [
+        {
+          "label": "SOCRadar",
+          "url": "https://socradar.io/blog/sap-security-incident-github-tokens-source-code/"
+        }
+      ]
+    },
+    {
+      "id": "cyberstrikeai",
+      "category": "security",
+      "date": "2026-11-26",
+      "weight": 1.08,
+      "pos": [
+        2.95,
+        0.55,
+        -0.65
+      ],
+      "links": [
+        "tierview",
+        "sap-granite",
+        "drupal-cve"
+      ],
+      "zh": {
+        "short": "CyberStrikeAI 下架",
+        "title": "7,000+ 星开源 AI 渗透框架 CyberStrikeAI 遭瑞士官方点名后被紧急关停",
+        "what": "瑞士国家网络安全中心（NCSC）11 月 24 日首次确认由 AI Agent 实施的网络攻击并点名该工具后，ThreatBook 于 11 月 26 日宣布立即下架 7,000+ 星的开源版 CyberStrikeAI，仅保留闭源企业版。",
+        "why": "AI Agent 自动化渗透已从概念演示走向真实恶意滥用，双用途开源安全工具的合规边界正在迅速收紧。",
+        "idea": "在本地隔离靶场从蓝队防御视角抓包，写一套轻量日志规则专门识别 AI Agent 式的连续多步试探流量。"
+      },
+      "en": {
+        "short": "CyberStrikeAI",
+        "title": "7k+ Star AI Pentest Framework CyberStrikeAI Pulled After Swiss NCSC Warning",
+        "what": "Two days after Switzerland's NCSC confirmed its first cyberattacks executed by AI agents and named the tool, ThreatBook shut down the open-source edition of CyberStrikeAI on Nov 26, keeping only a vetted closed-source enterprise tier.",
+        "why": "Agentic offensive frameworks have crossed into live abuse; defenders now need detection tuned for multi-step autonomous recon patterns.",
+        "idea": "Run a local isolated target and build a lightweight detector flagging automated, agent-style multi-step probing in access logs."
+      },
+      "sources": [
+        {
+          "label": "Infosecurity Magazine",
+          "url": "https://www.infosecurity-magazine.com/news/cyberstrikeai-shut-down-threatbook/"
+        },
+        {
+          "label": "Nacionale",
+          "url": "https://www.nacionale.com/en/articles/what-is-cyberstrikeai-open-source-ai-hacking-tool-switzerland-warning-attacks"
+        }
+      ]
+    },
+    {
       "id": "drupal-cve",
       "category": "security",
       "date": "2026-11-26",
-      "nx": 0.56,
-      "ny": 0.66,
+      "weight": 1.12,
+      "pos": [
+        0.75,
+        -1.85,
+        1.35
+      ],
       "links": [
         "cyberstrikeai",
-        "kaju-collab"
+        "sap-granite"
       ],
       "zh": {
         "short": "Drupal 接管漏洞",
-        "title": "Drupal 警告高危站点接管漏洞 CVE-2026-136716 正遭在野活跃利用",
-        "what": "11 月 26 日，Drupal 官方发布紧急安全警报：核心组件出现新的“极高危（highly critical）”站点接管漏洞 CVE-2026-136716，并已确认在野活跃利用。成因是安装程序对异常/不完整安装状态检查不当，甚至绕过了此前 Fail2Install（CVE-2026-132165）的修复补丁。",
-        "why": "这是 Web 安全学习里教科书级的“状态机边界与补丁绕过”案例——即便修复了常规安装路径，只要生产环境存在异常或半途中断的安装状态，攻击者仍可能直接接管整个站点。",
-        "idea": "在你的 Web 安全学习笔记里专门开一个“状态机与异常分支漏洞”主题，对照 Fail2Install 与 CVE-2026-136716，练习审计 Web 应用在初始化、重试与异常回滚时的状态校验。"
+        "title": "Drupal 警告极高危站点接管漏洞 CVE-2026-136716 正遭在野活跃利用",
+        "what": "11 月 26 日 Drupal 官方发出警报：核心安装程序对异常/不完整安装状态检查不当，导致在野活跃利用的站点接管漏洞 CVE-2026-136716，甚至绕过了早前 Fail2Install（CVE-2026-132165）的补丁。",
+        "why": "教科书级的“状态机边界与补丁绕过”案例——即便封死了常规路径，生产站点残留的异常或中断安装状态仍可能被直接接管。",
+        "idea": "在你的 Web 安全隔离实验系列里新增“状态机与异常分支审计”，专门排查初始化、重试与异常回滚时的状态校验漏洞。"
       },
       "en": {
         "short": "Drupal Takeover",
         "title": "Drupal Warns of Actively Exploited Site Takeover Flaw (CVE-2026-136716)",
-        "what": "On Nov 26, 2026, Drupal warned of a new 'highly critical' core vulnerability (CVE-2026-136716) under active exploitation in the wild. Caused by improper checking of unusual or incomplete install states, it allows full site takeover even after the earlier Fail2Install (CVE-2026-132165) patch.",
-        "why": "It's a textbook web-security lesson in state-machine edge cases and patch bypasses: even after locking down the happy path, leftover or interrupted installation states on production sites can hand attackers the keys.",
-        "idea": "Add a 'State-Machine & Edge-Case Flaws' section to your web-security study notes and practice auditing installer, onboarding, and error-recovery routes in open-source web apps."
+        "what": "On Nov 26, 2026, Drupal warned of a 'highly critical' core flaw (CVE-2026-136716) under active exploitation in the wild. Improper handling of unusual or incomplete install states enables full site takeover even after the earlier Fail2Install (CVE-2026-132165) patch.",
+        "why": "A textbook web-security lesson in state-machine edge cases and patch bypasses on production systems.",
+        "idea": "Add a 'State-Machine & Edge-Case Flaws' lab to your isolated web-security practice track auditing installer and recovery routes."
       },
       "sources": [
         {
@@ -133,61 +301,155 @@
       ]
     },
     {
-      "id": "cyberstrikeai",
-      "category": "security",
+      "id": "deal-google-ai-pro",
+      "category": "deals",
       "date": "2026-11-26",
-      "nx": 0.69,
-      "ny": 0.34,
+      "weight": 1.05,
+      "pos": [
+        -0.35,
+        -0.35,
+        2.35
+      ],
       "links": [
-        "tierview",
-        "drupal-cve",
-        "world-ukraine-perm"
+        "deal-x-premium",
+        "wikivectors-nov28"
       ],
       "zh": {
-        "short": "CyberStrikeAI 下架",
-        "title": "7,000+ 星开源 AI 渗透框架 CyberStrikeAI 因遭恶意滥用被紧急关停",
-        "what": "安全公司 ThreatBook 于 11 月 26 日宣布立即关停拥有 7,000+ GitHub Stars 的开源 AI 自动化渗透测试框架 CyberStrikeAI（AOF），原因是该框架被多次滥用于真实恶意网络攻击；闭源企业版仅保留给通过核验的客户。",
-        "why": "AI Agent 驱动的自动化攻击框架已从概念演示走向实战滥用，开源双用途安全工具的合规边界正在迅速收紧。学习 Web 安全时，理解自动化 Agent 如何串联“侦察 → 发现 → 验证”并建立检测规则越来越重要。",
-        "idea": "在本地合法靶场（如 OWASP Juice Shop）里从蓝队防御视角抓包，写一套轻量日志规则专门识别 AI Agent 式的连续试探与多步探测流量。"
+        "short": "Google AI Pro 半价",
+        "title": "黑五羊毛：Google AI Pro 年付最高半价 + Gemini 4 Carbon API 半价至 11/30",
+        "what": "黑五期间 Google 针对现有付费会员开放了高达 50% 的早鸟折扣（Google AI Pro 年付折后约 $99.99/年，含 5 TB 空间与 Gemini 4 Neon，现有会员早鸟于 11 月 26 日截止，新用户黑五活动自 11 月 27 日开启）；同期 Gemini 4 Carbon API 输入降至半价 $2/百万 Token，持续至 11 月 30 日。",
+        "why": "今年黑五 ChatGPT 与 Claude 均维持原价未打折，Google 是少数直接腰斩年费且把 API 价格打对折的头部厂商；上车前记得核对账号内是否显示优惠价及次年原价续费条款。",
+        "idea": "如果你在跑多 Agent 或长文档实验，可以趁 11 月 30 日前用半价 Carbon API 跑一批重负载对比测试。"
       },
       "en": {
-        "short": "CyberStrikeAI Pulled",
-        "title": "Open-Source AI Pentest Framework CyberStrikeAI (7k+ Stars) Taken Offline",
-        "what": "On Nov 26, 2026, ThreatBook abruptly discontinued the open-source edition of CyberStrikeAI—an AI-driven offensive framework with over 7,000 GitHub stars—after repeated abuse in malicious campaigns, keeping only a vetted closed-source enterprise edition.",
-        "why": "Agentic offensive frameworks have crossed from demo to live abuse. For web-security learners, understanding how automated agents chain recon, discovery, and validation—and how defenders spot that traffic—is becoming a core skill.",
-        "idea": "Spin up a local legal target like OWASP Juice Shop and write a lightweight log detector that flags automated, agent-style multi-step probing patterns."
+        "short": "Google AI 50% Off",
+        "title": "Black Friday Deal: Google AI Pro Annual Up to 50% Off + Carbon API Half Price",
+        "what": "Google offered existing paying subscribers up to 50% off annual Google AI Pro (~$99.99/yr vs $199.99/yr, with 5 TB storage & Gemini 4 Neon; member early access ended Nov 26, with non-subscriber offers starting Nov 27). Separately, Gemini 4 Carbon API is half-price at $2 per 1M input tokens through Nov 30.",
+        "why": "With ChatGPT and Claude holding full list price this Black Friday, Google's 50% cut stands out—just double-check renewal terms and whether switching cancels an existing free promo.",
+        "idea": "Take advantage of half-price Carbon API tokens before Nov 30 to benchmark heavy multi-agent workflows."
       },
       "sources": [
         {
-          "label": "Infosecurity Magazine",
-          "url": "https://www.infosecurity-magazine.com/news/cyberstrikeai-shut-down-threatbook/"
+          "label": "AIPromoNow",
+          "url": "https://www.aipromonow.com/en/promos/google-ai-pro-plus-black-friday-member-half-off"
+        },
+        {
+          "label": "DataStudios",
+          "url": "https://www.datastudios.org/post/black-friday-2026-ai-subscription-deals-google-ai-plans-50-percent-off"
         }
       ]
     },
     {
-      "id": "world-ukraine-perm",
-      "category": "world",
+      "id": "deal-x-premium",
+      "category": "deals",
       "date": "2026-11-27",
-      "nx": 0.75,
-      "ny": 0.62,
+      "weight": 1.0,
+      "pos": [
+        1.55,
+        -0.45,
+        -2.05
+      ],
       "links": [
+        "deal-google-ai-pro",
+        "tierview"
+      ],
+      "zh": {
+        "short": "X Premium 买一送一",
+        "title": "黑五/网一羊毛：X Premium（含 Grok Bot）月付买一个月送一个月",
+        "what": "11 月 25–27 日黑五与网一期间，X / xAI 对新订阅用户推出 X Subscription Premium 月付“买一送一”（付 1 个月用 2 个月，相当于两个月半价，含 Grok Bot 与更少广告），无需绑定年约。",
+        "why": "零年约压力就能用半价深度实测 60 天 Grok Bot 和 X 实时情报流；唯一要注意的是第 3 个月会按原价自动续扣，建议付款确认两个月周期生效后立刻设好取消提醒。",
+        "idea": "趁这 60 天低成本窗口，实测 Grok Bot 的实时社群情报抓手，对比它和你的 Midnight Brief 信息源互补性。"
+      },
+      "en": {
+        "short": "X Premium BOGO",
+        "title": "Black Friday / Cyber Monday: X Premium (with Grok Bot) Buy 1 Month Get 1 Free",
+        "what": "Running across Black Friday & Cyber Monday (Nov 25–27), X/xAI launched a buy-one-get-one-month promo for new monthly X Subscription Premium sign-ups—giving two full months of Grok Bot and reduced ads for the price of one with zero annual lock-in.",
+        "why": "A low-commitment way to stress-test Grok Bot and real-time X intelligence for 60 days—just remember to set a reminder before Month 3 auto-renews at full price.",
+        "idea": "Use the 60-day window to test Grok Bot's real-time X monitoring against your own Midnight Brief signal radar."
+      },
+      "sources": [
+        {
+          "label": "TRTC Guide",
+          "url": "https://trtc.io/blog/details/grok-bot-black-friday-deals-guide"
+        },
+        {
+          "label": "AI Post Hub",
+          "url": "https://www.aiposthub.com/grok-xai-black-friday-2026-buy-one-get-one-taiwan-guide-20261127/"
+        }
+      ]
+    },
+    {
+      "id": "world-nvidia-sea",
+      "category": "world",
+      "date": "2026-11-26",
+      "weight": 1.06,
+      "pos": [
+        3.35,
+        -1.35,
+        0.75
+      ],
+      "links": [
+        "world-ukraine-tariffs",
         "cyberstrikeai"
       ],
       "zh": {
-        "short": "俄乌外交与核潜艇",
-        "title": "美俄乌停火喊话与俄海军“亚森-M”级新核潜艇“彼尔姆”号入列",
-        "what": "11 月 27 日，据 ABC GMA First Look 报道，美国总统特朗普表示已要求俄罗斯总统普京停止对欧洲领土的军事行动，希望促成俄乌停战协议；同日克里姆林宫宣布，普京在北德文斯克出席了“亚森-M”级多用途核潜艇“彼尔姆”号（Perm）的入列升旗仪式并召开核潜艇编队发展会议。",
-        "why": "外交停火施压与战略军备入列在同一天交汇，反映欧洲安全局势仍处于谈判博弈与军事威慑并行的敏感节点。",
-        "idea": "后续可以给这类持续发酵的全球要闻加上“时间线轴突”，把多天的相关节点连成一条可追踪的演变脉络。"
+        "short": "Nvidia 暂停东南亚出货",
+        "title": "芯片供应链震动：Nvidia 指示代工厂暂停向东南亚四国发运 AI 服务器",
+        "what": "11 月 26 日据《金融时报》等报道，随着美国收紧面向中国高端 AI 硬件的出口管制，Nvidia 已指示制造合作伙伴暂停向印尼、马来西亚、新加坡和泰国发运搭载其芯片的服务器。",
+        "why": "东南亚过去一直是 AI 算力中转与数据中心扩张热点，这一急刹车直接牵动全球云算力供给、推理成本与亚太地区数据中心部署节奏。",
+        "idea": "持续跟踪这一管制是否波及主流云厂商的亚太 GPU 租赁定价与 API 延迟。"
       },
       "en": {
-        "short": "Ukraine & Sub Perm",
-        "title": "Ukraine Ceasefire Push Alongside Commissioning of Russian Nuclear Sub Perm",
-        "what": "On Nov 27, 2026, ABC's GMA First Look reported President Donald Trump said he urged Russian President Vladimir Putin to pull back on military aggression against European territories toward a Ukraine settlement. The same day, the Kremlin announced Putin commissioned the Yasen-M class nuclear submarine Perm in Severodvinsk.",
-        "why": "Diplomatic ceasefire pressure unfolding alongside fresh strategic naval deployments underscores how tense and fluid European security remains.",
-        "idea": "Extend this neural graph with chronological 'story threads' so multi-week geopolitical shifts link into a living timeline."
+        "short": "Nvidia SEA Pause",
+        "title": "AI Supply Chain Shock: Nvidia Pauses Server Shipments to 4 Southeast Asian Nations",
+        "what": "Reported Nov 26, 2026 via the Financial Times, Nvidia directed its manufacturing partners to pause shipments of servers containing its chips to Indonesia, Malaysia, Singapore, and Thailand amid tightened U.S. export controls targeting advanced AI hardware.",
+        "why": "Southeast Asia has been a major hub for AI data-center buildouts; a shipment freeze directly ripples into regional GPU supply and cloud compute pricing.",
+        "idea": "Keep an eye on whether APAC GPU rental rates and hosted API latency shift over the next few weeks."
       },
       "sources": [
+        {
+          "label": "Wikipedia Current Events (FT)",
+          "url": "https://en.wikipedia.org/wiki/Portal:Current_events"
+        },
+        {
+          "label": "CBC News",
+          "url": "https://subscriptions.cbc.ca/newsletter_static/messages/top-headlines-morning/2026-11-26"
+        }
+      ]
+    },
+    {
+      "id": "world-ukraine-tariffs",
+      "category": "world",
+      "date": "2026-11-27",
+      "weight": 0.98,
+      "pos": [
+        0.15,
+        -2.35,
+        -1.65
+      ],
+      "links": [
+        "world-nvidia-sea",
+        "drupal-cve"
+      ],
+      "zh": {
+        "short": "俄乌喊话与 14 国关税",
+        "title": "美拟对 14 个贸易伙伴加征新关税；特朗普向普京喊话停火，俄新核潜艇入列",
+        "what": "11 月 26–27 日国际政经密集变动：美国提议对包括中国、欧盟、日、韩、印在内的 14 个主要贸易伙伴加征广泛新关税；特朗普公开表示要求普京停止对欧洲领土的军事行动以促成停火，同日普京出席“亚森-M”级新核潜艇“彼尔姆”号入列仪式；美军中央司令部则在阿曼湾拦截并瘫痪了一艘试图突破伊朗港口封锁的商船。",
+        "why": "关税摩擦、中东航运封锁与俄乌博弈同步升温，对全球硬件供应链、能源价格和跨国科技服务定价都将产生连锁影响。",
+        "idea": "后续可在星图里把宏观关税与芯片管制节点连成一条“硬件成本链路”，方便一眼看清外部大环境对开发成本的传导。"
+      },
+      "en": {
+        "short": "Tariffs & Geopolitics",
+        "title": "U.S. Proposes Tariffs on 14 Partners; Ukraine Ceasefire Push & Sub Perm",
+        "what": "Nov 26–27 brought major geopolitical moves: Washington proposed broad tariffs across 14 trading partners (including China, the EU, Japan, South Korea, and India); President Trump urged Putin to halt military aggression in Europe as Putin commissioned the Yasen-M nuclear sub Perm; and U.S. CENTCOM disabled a blockade-running vessel in the Gulf of Oman.",
+        "why": "Simultaneous tariff pressures, maritime chokepoint tensions, and European security friction directly shape global hardware supply chains and energy costs.",
+        "idea": "Link macro tariff and export-control nodes together to track how geopolitics feeds into developer hardware and cloud costs."
+      },
+      "sources": [
+        {
+          "label": "Kudos365 Headlines",
+          "url": "https://www.kudos365.com/news/215509-top-world-news-headlines-november-26-2026"
+        },
         {
           "label": "ABC GMA First Look",
           "url": "https://www.youtube.com/watch?v=nGOXZu3uwQk"
@@ -198,5 +460,6 @@
         }
       ]
     }
-  ]
+  ],
+  "archivedNodes": []
 }
